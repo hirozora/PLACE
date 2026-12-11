@@ -1,4 +1,4 @@
-"""Prepare sufficient statistics, run the registered match bootstrap, or write its report."""
+"""Prepare match tables, estimate connection persistence or write the report."""
 
 import argparse
 import json
@@ -143,11 +143,11 @@ def evaluate(cfg, out, workers, cutoff, frozen=None):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=("prepare", "analyse", "report"))
-    for k in ("registration", "league", "runs", "blocks", "processed", "raw", "player-ioe", "out"):
+    for k in ("report", "league", "runs", "blocks", "processed", "raw", "player-ioe", "out"):
         p.add_argument("--" + k, type=Path, required=True)
     p.add_argument("--workers", type=int, required=True)
     a = p.parse_args()
-    cfg = json.loads(a.registration.read_text())
+    cfg = json.loads(a.report.read_text())
     league = json.loads(a.league.read_text())
     if a.workers < 1:
         p.error("workers must be positive")

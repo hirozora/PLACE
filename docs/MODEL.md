@@ -111,7 +111,7 @@ softmax over the valid candidate slots of a query. The features are computed at 
 - The action-conditioned booster uses a masked log-softmax to evaluate holdout NLL. LightGBM's
   `max_delta_step` is 200 during selection and refitting. At learning rate 0.05 each tree contributes at most
   10 in absolute logit units. The ordinary GBDT scores use three 6,400-tree fits with LightGBM's default
-  leaf updates. Their fitted leaves satisfy the same bound. See the [league protocol](../configs/registrations/2026-12-11_actor_gbdt.json).
+  leaf updates. Their fitted leaves satisfy the same bound. See the [boosting settings](../configs/actor_baselines.json).
 - The fewest trees within 1e-12 of the lowest holdout NLL are kept, and the booster is refit on all training matches.
 
 In the pooled five-league development experiment, LightGBM fits the conditional trees on CPU. The GPU export
@@ -151,7 +151,7 @@ recent records (LEM). Each outputs a distribution over the 18 classes.
 - the NLL of the true (actor, action) pair;
 - the NLL of the true actor given the true action, over the targets that are shots, crosses or through balls.
 
-For either endpoint, the point estimates in the [full league tables](../results/five_leagues/README.md) also give the registered decomposition. The marginal contribution is the NLL of the independent product minus that of the product of PLACE marginals. Subtract this contribution from the two-stage-minus-PLACE NLL to obtain the coupling contribution.
+For either endpoint, the point estimates in the [full league tables](../results/five_leagues/README.md) also give the loss decomposition. The marginal contribution is the NLL of the independent product minus that of the product of PLACE marginals. Subtract this contribution from the two-stage-minus-PLACE NLL to obtain the coupling contribution.
 
 ## Evaluation
 
@@ -185,7 +185,7 @@ start locations, so their zone is unknown; they enter the marginal action metric
 
 ## League stage
 
-The [league protocol](../configs/registrations/2026-12-10_leagues.json) and [two-layer specification](../configs/registrations/2026-12-10_leagues_two_layers.json) define the study.
+The [forecast protocol](PROTOCOL.md#forecast-comparisons) defines the comparisons. The [development](../configs/reports/leagues_development.json) and [sealed](../configs/reports/leagues_sealed.json) report settings specify the seeds and resample counts.
 
 - **Training.** One two-layer PLACE is fitted to the 832 games of `configs/training/pooled_development.json`. Feature GBDT, the action-conditioned GBDT, the role prior and player-informed LEM are fitted to the same pooled scope. The development and sealed splits of each league use its bank at the development cut.
 - **Families** (per league): the technical family (actor NLL against feature GBDT, action NLL against the strongest
@@ -194,7 +194,7 @@ The [league protocol](../configs/registrations/2026-12-10_leagues.json) and [two
 
 ## Involvement over expected (IOE)
 
-Code: `src/evaluation/ioe.py`; registration `configs/registrations/2026-12-10_ioe.json`.
+[Implementation](../src/evaluation/ioe.py) · [Report settings](../configs/reports/ioe.json) · [Validity checks](PROTOCOL.md#individual-involvement)
 
 - **Cross-fitting**: Premier League games 88–322 in five folds (game g in fold (g − 88) mod 5); PLACE and the
   reference model (`place_group_only`, PLACE without the in-match read) are trained on
@@ -211,7 +211,7 @@ Code: `src/evaluation/ioe.py`; registration `configs/registrations/2026-12-10_io
   action probability given that candidate. When the target zone is unknown, sum over zones. Its contribution to
   location is zero.
 - **Checks**: calibration, signal (dispersion against actors drawn from the reference model), split-half stability and
-  the correlation of PLACE's uplift with IOE, with the criteria of the registration.
+  the correlation of PLACE's uplift with IOE.
 - For a position-group ratio, the match-bootstrap interval is undefined if a resampled set of matches contains
   zero expected involvement for that group.
 
@@ -223,7 +223,7 @@ The encoder-transfer experiment keeps the native history representation of Seq2E
 
 A single named source gives each of its other on-pitch teammates one opportunity. Compute the contextual residual per 100 opportunities. Fit sender by receiver-position by relative-flank margins and receiver totals with contextual expectation as offset. The residual of this fit is the interaction. Keep a separate unassigned-source bucket to reconcile ambiguous anchors with the teammate component of player IOE.
 
-The [connection protocol](../configs/registrations/2026-12-10_ioe_edges.json) specifies shrinkage, eligibility, chronological windows and inference. The development analysis uses held-out matches in time-interleaved folds. The prospective England analysis freezes nominations and fits its reference entirely before the 57 confirmation matches. The estimand is the recurrence of interaction excess per 100 source opportunities.
+The [connection protocol](PROTOCOL.md#teammate-connections) specifies shrinkage, eligibility, chronological windows and inference. The development analysis uses held-out matches in time-interleaved folds. The prospective England analysis freezes nominations and fits its reference entirely before the 57 confirmation matches. The estimand is the recurrence of interaction excess per 100 source opportunities.
 
 ## Measures used for each experiment
 

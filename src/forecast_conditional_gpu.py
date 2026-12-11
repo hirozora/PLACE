@@ -2,8 +2,6 @@
 import argparse
 import fcntl
 import json
-import os
-import subprocess
 import time
 from pathlib import Path
 
@@ -44,8 +42,6 @@ def export(a):
         for action in range(nact)
     ], axis=1)
     checked, max_ulp, different, peak_used = 0, 0, 0, 0
-    traversal_seconds = paced_seconds = 0.
-    t0 = time.monotonic()
     with npy_memmap(a.out / "forecast.npy", "float32", (n, nact, nslots)) as out:
         for start in range(0, n, batch):
             sl = slice(start, min(n, start + batch))
@@ -71,9 +67,7 @@ def export(a):
                     if peak_used > total * cfg["card_memory_fraction"]:
                         raise RuntimeError(f"Device memory use exceeded the configured budget: {peak_used}/{total}")
                     dt = time.monotonic() - tick
-                    traversal_seconds += dt
                     time.sleep(dt * (1.0 / cfg["kernel_duty_fraction"] - 1.0))
-                    paced_seconds += time.monotonic() - tick
             del base, X, flat
             cp.get_default_memory_pool().free_all_blocks()
             raw = raw.reshape(nact, len(r))
@@ -101,8 +95,7 @@ def export(a):
     save_npz(a.out / "keys.npz", **{k: getattr(val, k) for k in ("game", "target_id", "slot", "action", "zone", "sec", "period")})
     write_json(a.out / "gpu_export.json", dict(queries=n, actions=nact, batch_queries=batch, trees=fit["trees"],
                native_check_queries=checked, differing_check_probabilities=different, max_check_float32_ulps=max_ulp,
-               peak_sampled_card_bytes=int(peak_used), total_card_bytes=int(total), seconds=time.monotonic()-t0,
-               traversal_seconds=traversal_seconds, paced_seconds=paced_seconds, gpu=os.environ["CUDA_VISIBLE_DEVICES"],
+               peak_sampled_card_bytes=int(peak_used), total_card_bytes=int(total),
                engine="nvForest", version=nvforest.__version__, precision="double"))
 
 
@@ -113,12 +106,4 @@ if __name__ == "__main__":
     p.add_argument("--games", required=True)
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    with (a.out / "gpu_usage.csv").open("w") as usage:
-        sampler = subprocess.Popen(["nvidia-smi", "-i", os.environ["CUDA_VISIBLE_DEVICES"],
-                                    "--query-gpu=timestamp,utilization.gpu,memory.used", "--format=csv,noheader,nounits",
-                                    "-lms", "250"], stdout=usage)
-        try:
-            export(a)
-        finally:
-            sampler.terminate()
-            sampler.wait()
+    export(a)

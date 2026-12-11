@@ -79,7 +79,7 @@ def test_class_scores_recombine_to_both_published_given_action_endpoints():
 
 
 def test_confirmation_report_formats_the_completed_analysis_without_scoring():
-    cfg = json.loads((ROOT / "configs/registrations/2026-12-10_ioe_edges.json").read_text())
+    cfg = json.loads((ROOT / "configs/reports/ioe_edges.json").read_text())
     path = RESULTS / "ioe_edges/confirmation"
     summary = json.loads((path / "summary.json").read_text())
     selected = pd.read_csv(path / "primary_shortlist.csv")

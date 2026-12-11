@@ -31,10 +31,10 @@ def audit(league):
         rows = list(csv.DictReader(f))
     halves = sorted((int(r["game"]), int(r["period"])) for r in rows)
     if halves != [(g, h) for g in range(start, stop) for h in (0, 1)] or summary["games"] != stop - start:
-        raise ValueError(f"{league} sealed audit does not cover the registered matches")
+        raise ValueError(f"{league} sealed audit does not cover the sealed matches")
     if summary["totals"]["exposures"] != 0 or any(int(r["exposures"]) != 0 for r in rows):
         raise ValueError(f"{league} exposed target partners in sealed inputs")
-    # The official builder tests the prefix and the suffix in each half of each registered probe match.
+    # The official builder tests the prefix and the suffix in each half of each configured probe match.
     checks = 4 * len(set(config["prefix_suffix_games"]) & set(range(start, stop)))
     if not checks or summary["prefix_and_suffix_checks"] != checks:
         raise ValueError(f"{league} prefix/suffix checks: {summary['prefix_and_suffix_checks']} of {checks}")
@@ -57,7 +57,7 @@ def start_once(output, runs):
     audits = [audit(league) for league in LEAGUES]
     output.mkdir(parents=True, exist_ok=True)
     record = dict(started=datetime.now().astimezone().isoformat(), report="configs/reports/leagues_sealed.json",
-                  models="Pooled two-layer PLACE and the registered fitted baselines", seeds=SEEDS, inputs=audits)
+                  models="Pooled two-layer PLACE and the fitted baselines", seeds=SEEDS, inputs=audits)
     with marker.open("x") as f:
         json.dump(record, f, indent=2)
         f.write("\n")

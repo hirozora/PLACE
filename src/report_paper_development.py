@@ -14,7 +14,8 @@ REPORT_NAMES = {
 }
 
 
-def make_report(r, stage, families):
+def make_report(r, stage):
+    families = r.cfg["event_encoders"]
     r.denominators()
     for seed in r.seeds:
         p = r.place("place", seed)
@@ -83,13 +84,12 @@ def render_report(s, stage, families):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=REPORT_NAMES)
-    for key in ("registration", "report", "league", "runs", "blocks", "out"):
+    for key in ("report", "league", "runs", "blocks", "out"):
         p.add_argument("--" + key, type=Path, required=True)
     a = p.parse_args()
     cfg = json.loads(a.report.read_text())
     assert cfg["split"] == "development"
-    reg = json.loads(a.registration.read_text())
     r = LeagueReport(cfg, json.loads(a.league.read_text()), a.runs, a.blocks, "place", "lem_player")
-    s, md = make_report(r, a.stage, reg["families"])
+    s, md = make_report(r, a.stage)
     write_json(a.out / "summary.json", s)
     write_text(a.out / "RESULTS.md", md)

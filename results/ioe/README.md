@@ -4,7 +4,7 @@
 
 Cross-fit PLACE and its [reference model](../../configs/ablations/group_only.json) on England matches 88–322 in five match folds with three seeds. The reference uses the match situation and each candidate's position group, team and membership among the current actors. Average each model's forecasts over seeds, then normalize over the named on-pitch candidates of both teams. Each unique target with a named actor contributes once, including targets with unknown zones.
 
-For a player, involvement over expected (IOE) is the observed count minus the sum of the reference probabilities. Report IOE per 90 minutes. The [four checks and thresholds](../../configs/registrations/2026-12-10_ioe.json) specify calibration, dispersion against a simulated reference, split-half stability and the correlation with the change in expected involvement when using the full model.
+For a player, involvement over expected (IOE) is the observed count minus the sum of the reference probabilities. Report IOE per 90 minutes. The [four checks and thresholds](../../docs/PROTOCOL.md#individual-involvement) specify calibration, dispersion against a simulated reference, split-half stability and the correlation with the change in expected involvement when using the full model.
 
 ## Results
 

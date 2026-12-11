@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Usage: bash scripts/build_sealed.sh <league>
-# Sealed games of a league, built after the development check (configs/registrations/2026-12-10_leagues.json): tables of
-# the whole season (data/processed/<league>_season/), the bank of the league's first development game over all players of
-# the season, and the query blocks, native inputs and actor features of the sealed games (data/blocks/<league>_sealed/).
+# Build season tables and sealed inputs using the position bank at the development cutoff.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=.deps:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1

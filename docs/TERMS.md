@@ -48,7 +48,7 @@
 | Incoming and source-by-destination-position margins fitted to the contextual reference | `early_margin, late_margin` (expected counts) |
 | Early shrunken estimates and practical ranking per 90 shared minutes | `early_eb_total, early_eb_interaction, early_eb_per90` |
 
-The [registration](../configs/registrations/2026-12-10_ioe_edges.json) specifies the study populations and tests.
+The [connection protocol](PROTOCOL.md#teammate-connections) specifies the study populations and tests.
 
 ## Published comparison tables
 

@@ -2,7 +2,7 @@
 
 ## Configuration
 
-Score the three pooled training seeds within each league. The next-actor and next-action family has two NLL comparisons. The player–action family has six. Both use Bonferroni intervals from paired match resamples within league. See the [forecast protocol](../../configs/registrations/2026-12-10_leagues.json), [two-layer configuration](../../configs/registrations/2026-12-10_leagues_two_layers.json) and [boosting settings](../../configs/registrations/2026-12-11_actor_gbdt.json). Each split's tables use the same frozen training weights.
+Score the three pooled training seeds within each league. The next-actor and next-action family has two NLL comparisons. The player–action family has six. Both use Bonferroni intervals from paired match resamples within league. See the [forecast protocol](../../docs/PROTOCOL.md#forecast-comparisons), [two-layer configuration](../../configs/place.json) and [boosting settings](../../configs/actor_baselines.json). Each split's tables use the same frozen training weights.
 
 ## Results
 

@@ -15,7 +15,7 @@ The six experiments test whether learning the next actor improves event predicti
 | Waiting time | A piecewise-constant hazard over eight time bins |
 | Inputs | The visible match records, lineup, position groups and each candidate's on-ball history through the query |
 
-Two attention layers of width 64 encode the candidates and the scene in separate groups. The decoder joins them. It predicts a time distribution, a candidate–zone distribution in each time bin and an action distribution in each cell, trained with one likelihood. [Data and match splits](docs/DATA.md) · [Model and metrics](docs/MODEL.md) · [Architecture diagram](docs/figures/place_overview.pdf) · [Paper terms and repository names](docs/TERMS.md)
+Two attention layers of width 64 encode the candidates and the scene in separate groups. The decoder joins them. It predicts a time distribution, a candidate–zone distribution in each time bin and an action distribution in each cell, trained with one likelihood. [Data and match splits](docs/DATA.md) · [Model and metrics](docs/MODEL.md) · [Experimental protocol](docs/PROTOCOL.md) · [Architecture diagram](docs/figures/place_overview.pdf) · [Paper terms and repository names](docs/TERMS.md)
 
 ## Experiments and results
 
@@ -50,9 +50,9 @@ Experiments 1–4 train on 832 matches pooled across the five leagues. Developme
 | `src/models/`, `src/baselines/`, `src/training/` | PLACE, event encoders, actor baselines and fitting procedures |
 | `src/evaluation/` | Scoring, uncertainty intervals and involvement analyses |
 | `src/`, `scripts/` | Python entry programs and shell commands for building inputs, training, forecasting and reporting |
-| `configs/` | Match manifests, model and training settings, experiment protocols and report definitions |
+| `configs/` | Match manifests, model settings, training splits and report settings |
 | `results/` | Experiment descriptions, numerical reports, tables and application data |
-| `docs/`, `tests/` | Definitions, reproduction commands and tests |
+| `docs/`, `tests/` | Definitions, experimental protocol, reproduction commands and tests |
 | `data/`, `runs/` | Local raw data, processed inputs, fitted weights and match forecasts |
 
 ## Reproduction

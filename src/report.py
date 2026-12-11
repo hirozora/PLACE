@@ -120,10 +120,10 @@ class Report:
                     if ([v[1] for v in curve] != grid
                             or fit["max_delta_step"] != bound / boosting["learning_rate"]
                             or fit["max_abs_leaf_contribution"] != bound):
-                        raise ValueError(f"Conditional booster does not match the registered settings at {seed}")
+                        raise ValueError(f"Conditional booster does not match the configured settings at {seed}")
                 curve = [v for v in curve if v[1] in grid]
                 if [v[1] for v in curve] != grid:
-                    raise ValueError(f"Incomplete registered tree grid for {name}/{seed}")
+                    raise ValueError(f"Incomplete tree grid for {name}/{seed}")
                 peak = max_abs_leaf_output(self.runs / name / str(seed) / "model.txt")
                 if peak > bound + 1e-12:
                     raise ValueError(f"Leaf contribution {peak} exceeds {bound} for {name}/{seed}")

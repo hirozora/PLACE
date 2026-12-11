@@ -12,5 +12,10 @@
   "families": {
     "technical": 2,
     "player_action": 6
-  }
+  },
+  "event_encoders": [
+    "seq2event",
+    "nmstpp",
+    "lem"
+  ]
 }

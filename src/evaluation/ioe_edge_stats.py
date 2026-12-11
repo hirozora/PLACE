@@ -162,7 +162,7 @@ def rake(base, obs, r0, c0):
                 break
             step *= 0.5
         v += step * delta
-    raise ValueError("Multiplicative fit did not attain the registered margins")
+    raise ValueError("Multiplicative fit did not attain the target margins")
 
 
 @njit(nogil=True, cache=True)

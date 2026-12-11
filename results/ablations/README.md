@@ -2,7 +2,7 @@
 
 ## Configuration
 
-Train each [model variant](../../configs/ablations/) on England matches 88–198 and score matches 199–265. Each variant shares the full model's seed, initial parameter values and training batches. The [primary endpoint](../../configs/registrations/2026-12-10_ablations.json) is full event NLL over all 79,853 queries. Compare the variant minus PLACE using 10,000 paired match resamples. Actor, team, within-team actor, action and waiting-time NLL describe the components.
+Train each [model variant](../../configs/ablations/) on England matches 88–198 and score matches 199–265. Each variant shares the full model's seed, initial parameter values and training batches. The [primary endpoint](../../configs/reports/ablations.json) is full event NLL over all 79,853 queries. Compare the variant minus PLACE using 10,000 paired match resamples. Actor, team, within-team actor, action and waiting-time NLL describe the components.
 
 ## Results
 

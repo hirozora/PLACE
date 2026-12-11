@@ -69,9 +69,9 @@ python src/conditional_actor_by_action.py --runs runs/leagues/pooled \
     --results results/five_leagues/development --out results/player_action/by_action/scores.csv
 ```
 
-The [two-layer protocol](../configs/registrations/2026-12-10_leagues_two_layers.json) fixes the forecasting model. The [selection protocol](../configs/registrations/2026-12-10_pooled_training.json) specifies the pooled internal training matches and the English action NLL used to select the event comparator.
+The [model configuration](../configs/place.json) specifies the two-layer network. The [selection protocol](PROTOCOL.md#model-selection) defines the training and evaluation matches for choosing the event comparator. The [development report settings](../configs/reports/leagues_development.json) list the encoders, seeds and resample count.
 
-The [boosting specification](../configs/registrations/2026-12-11_actor_gbdt.json) records both fits. The ordinary GBDT uses LightGBM's default `max_delta_step=0`. The action-conditioned GBDT uses `max_delta_step=200` at learning rate 0.05. The scoring code checks that each saved tree contributes at most 10 in absolute logit units for both models. The detailed league reports give the selected temperatures and tree counts.
+The [actor baseline configuration](../configs/actor_baselines.json) gives the tree grid and temperature range. The ordinary GBDT uses LightGBM's default `max_delta_step=0`. The action-conditioned GBDT uses `max_delta_step=200` at learning rate 0.05. The scoring code checks that each saved tree contributes at most 10 in absolute logit units for both models. The detailed league reports give the selected temperatures and tree counts.
 
 ## English internal and cross-fitted experiments
 
@@ -90,7 +90,7 @@ The [published frozen list](../results/ioe_edges/confirmation/frozen_lists.csv) 
 ```bash
 export PYTHONPATH=.deps:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python -m evaluation.ioe_confirmation freeze \
-    --registration configs/registrations/2026-12-10_ioe_edges.json \
+    --report configs/reports/ioe_edges.json \
     --development results/ioe_edges --out runs/ioe_confirmation/frozen
 for seed in 20260715 20260716 20260717; do
     bash scripts/ioe_reference_seed.sh "$seed" cuda:0

@@ -6,7 +6,7 @@ Games 88–322 supplied the historical scores. The fitted reference and the list
 
 ## Results
 
-| Registered endpoint | Estimate and 95% interval | One-sided permutation p |
+| Primary endpoint | Estimate and 95% interval | One-sided permutation p |
 |---|---:|---:|
 | Total persistence | 0.575 [0.523, 0.623] | 0.00010 |
 | Interaction persistence after adjustment for position and flank | 0.329 [0.255, 0.400] | 0.00010 |

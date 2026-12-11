@@ -118,7 +118,7 @@ def confirmation_markdown(cfg, s, selected):
         f"Games {start}–{cut-1} supplied the historical scores. The fitted reference and the lists were frozen before scoring games {later}–{stop-1}. Each club contributes equal weight.",
         "",
         "## Results", "",
-        "| Registered endpoint | Estimate and 95% interval | One-sided permutation p |",
+        "| Primary endpoint | Estimate and 95% interval | One-sided permutation p |",
         "|---|---:|---:|",
         f"| Total persistence | {estimate(m['eb_total'])} | {fnum(t['eb_total']['p_one_sided'],5)} |",
         f"| Interaction persistence after adjustment for position and flank | {estimate(m['eb_interaction'])} | {fnum(t['eb_interaction']['p_one_sided'],5)} |",
@@ -142,13 +142,13 @@ if __name__ == "__main__":
     subs = parser.add_subparsers(dest="stage", required=True)
     f, s = subs.add_parser("freeze"), subs.add_parser("score")
     for p in (f, s):
-        for name in ("registration", "development", "out"):
+        for name in ("report", "development", "out"):
             p.add_argument("--" + name, type=Path, required=True)
     for name in ("frozen", "league", "forecasts", "blocks", "processed", "raw"):
         s.add_argument("--" + name, type=Path, required=True)
     s.add_argument("--workers", type=int, required=True)
     a = parser.parse_args()
-    cfg = json.loads(a.registration.read_text())
+    cfg = json.loads(a.report.read_text())
     if a.stage == "freeze":
         if (a.out / "frozen_lists.csv").exists() or (a.out / "historical_scores.parquet").exists():
             raise FileExistsError(

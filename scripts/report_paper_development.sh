@@ -11,6 +11,6 @@ case "$stage" in
 esac
 for league in England France Germany Italy Spain; do
     python -B src/report_paper_development.py "$stage" --report configs/reports/leagues_development.json \
-        --registration configs/registrations/2026-12-10_encoder_place.json --league "configs/leagues/$league.json" \
+        --league "configs/leagues/$league.json" \
         --runs runs/leagues/pooled --blocks "data/blocks/$league" --out "$out/$league"
 done

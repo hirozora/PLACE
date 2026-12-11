@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -64,7 +65,9 @@ def test_native_comparisons_and_complete_baseline_table(tmp_path):
     root = tmp_path / "pooled"
     blocks = tmp_path / "data"
     seeds = [1, 2, 3]
-    fams = ["seq2event", "nmstpp", "lem"]
+    cfg = json.loads((Path(__file__).resolve().parents[1] / "configs/reports/leagues_development.json").read_text())
+    fams = cfg["event_encoders"]
+    assert fams == ["seq2event", "nmstpp", "lem"]
     n = 8
     game = np.repeat([0, 1], 4)
     slot = np.array([0, 12, 11, -1] * 2)
@@ -102,10 +105,10 @@ def test_native_comparisons_and_complete_baseline_table(tmp_path):
         for name in ACTORS:
             path = root / name if name in LINEAR else root / name / str(seed)
             save_npz(path / "England_development" / "forecast.npz", **keys, pi=np.full((len(native), 24), 1 / 24))
-    cfg = dict(seeds=seeds, split="development", resamples=37, title="synthetic table")
+    cfg.update(seeds=seeds, resamples=37, title="synthetic table")
     league = dict(name="England", games=dict(development=[0, 2]))
     for k in ["baseline_inventory", "encoder_transfer"]:
-        s, md = make_report(LeagueReport(cfg, league, root, blocks, "place", "lem_player"), k, fams)
+        s, md = make_report(LeagueReport(cfg, league, root, blocks, "place", "lem_player"), k)
         assert s["study"] == REPORT_NAMES[k]
         assert md.splitlines()[0] == f"# {s['title']}" == f"# {REPORT_NAMES[k]} · England"
         if k == "baseline_inventory":

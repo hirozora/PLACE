@@ -1,0 +1,72 @@
+{
+  "kind": "ioe_edges",
+  "league": "England",
+  "windows": {
+    "early": [
+      88,
+      206
+    ],
+    "late": [
+      206,
+      323
+    ]
+  },
+  "folds": "configs/crossfit/England_folds.json",
+  "reference": "place_group_only",
+  "seeds": [
+    20260715,
+    20260716,
+    20260717
+  ],
+  "minimum_opportunities": 100,
+  "top_k": 3,
+  "bootstrap": {
+    "replicates": 10000,
+    "seed": 20260715,
+    "quantiles": [
+      0.025,
+      0.975
+    ]
+  },
+  "permutation": {
+    "replicates": 10000,
+    "seed": 20261210
+  },
+  "position_prior": {
+    "games": [
+      0,
+      88
+    ],
+    "bank_cut": 88,
+    "log_weight_l2": 1.0
+  },
+  "side": {
+    "lower": 42,
+    "upper": 58,
+    "labels": [
+      "same flank",
+      "opposite flank",
+      "central",
+      "unknown"
+    ]
+  },
+  "case": {
+    "team": 1609,
+    "player": 3319,
+    "transition_start": "2018-01-01",
+    "transition_end": "2018-02-01"
+  },
+  "confirmation": {
+    "early": [
+      88,
+      323
+    ],
+    "late": [
+      323,
+      380
+    ],
+    "reference_training": "configs/training/england_ioe_refit.json",
+    "reference_variant": "configs/ablations/group_only.json",
+    "bank_cut": 266
+  }
+}

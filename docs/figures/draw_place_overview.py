@@ -1,4 +1,4 @@
-"""Render PLACE's registered ablation modules as a two-column-width vector figure."""
+"""Render PLACE's ablation modules as a two-column-width vector figure."""
 
 import json
 from pathlib import Path
@@ -202,7 +202,7 @@ line(850, 619, 850, 666, color="#D0C7D7")
 label(871, 627, "Half-end survival", 16.4, weight="bold", color=PURPLE)
 label(871, 655, r"$P(T>R\mid x)=S_R$", 20.5, color=INK)
 
-# The key is generated from the five registered configuration files.
+# The key is generated from the five ablation configurations.
 line(26, 714, 1174, 714, color=INK, width=1.4)
 label(27, 740, "Ablations", 22.5, weight="bold", color=INK)
 label(153, 741, "Letters identify the inputs removed in each configuration.", 17, color=MUTED)

@@ -4,7 +4,7 @@
 
 Keep the native history and event encoder of Seq2Event, NMSTPP or LEM. Attach the PLACE candidate representation, time model and joint decoder. Train end to end on 832 pooled matches with the PLACE likelihood and three seeds. Compare each encoder with its original and tuned action predictors on 278 development matches across five leagues.
 
-The endpoint is action NLL on unique targets. The six original and tuned comparisons in each league share a Bonferroni 95% interval procedure using 10,000 paired whole-match resamples. Action Top-1 and 18-class macro-F1 are descriptive. The full PLACE comparison uses actor, action and actor–zone–action NLL. See the [protocol](../../configs/registrations/2026-12-10_encoder_place.json) and [encoder training script](../../scripts/encoder_place_seed.sh).
+The endpoint is action NLL on unique targets. The six original and tuned comparisons in each league share a Bonferroni 95% interval procedure using 10,000 paired whole-match resamples. Action Top-1 and 18-class macro-F1 are descriptive. The full PLACE comparison uses actor, action and actor–zone–action NLL. See the [protocol](../../docs/PROTOCOL.md#forecast-comparisons) and [encoder training script](../../scripts/encoder_place_seed.sh).
 
 ## Results
 

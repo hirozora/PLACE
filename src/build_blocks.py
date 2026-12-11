@@ -129,7 +129,7 @@ def main(args):
     if unknown or not set(events.event_name) <= set(VOCAB["event_name"]):
         raise ValueError(f"Records with unregistered types: {unknown}, {sorted(set(events.event_name))}")
     # The time bins and the pairing threshold are derived from the league named in the task configuration; the
-    # other leagues use the registered values.
+    # other leagues use the same values.
     bins, pairing = task["time_bins"], task["pairing"]
     bounds, waits = bins["bounds_seconds"], None
     if league["name"] == bins["league"]:

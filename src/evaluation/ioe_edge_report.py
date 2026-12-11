@@ -202,7 +202,7 @@ def markdown(cfg, s, net, list_teams, case, names):
         f"{c['both']:,} directed club–player pairs had at least {cfg['minimum_opportunities']} opportunities in each period. "
         f"{c['interaction_both']:,} of them had identifiable interactions in both periods.",
         "",
-        "## Results", "", "### Registered tests",
+        "## Results", "", "### Primary tests",
         "",
         "| Endpoint | Estimate [95% interval] | One-sided permutation p |",
         "|---|---:|---:|",
@@ -312,7 +312,7 @@ def markdown(cfg, s, net, list_teams, case, names):
         "Exposure and rates are reported separately for each direction.",
         "",
         "### Numerical files", "",
-        "- [Experiment registration](../../configs/registrations/2026-12-10_ioe_edges.json)",
+        "- [Connection protocol](../../docs/PROTOCOL.md#teammate-connections) and [report settings](../../configs/reports/ioe_edges.json)",
         "- [Period counts, opportunities, margins and scores](period_edges.parquet) and [match-level lines](match_edges.parquet)",
         "- [Frozen lists with later outcomes](shortlists.csv), [team summaries](list_teams.csv) and [starting-XI examples](starting_xi.csv)",
         "- [Arsenal routes](arsenal_ozil.csv), [team reconstructions](network_reconstruction.csv) and [within-team statistics](team_statistics.csv)",

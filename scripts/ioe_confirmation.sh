@@ -8,7 +8,7 @@ root=runs/ioe_confirmation
 blocks=data/blocks/England_ioe_confirmation
 processed=data/processed/England_ioe_confirmation
 league=configs/leagues/England_season.json
-registration=configs/registrations/2026-12-10_ioe_edges.json
+report=configs/reports/ioe_edges.json
 test -s "$root/frozen/frozen_lists.csv"
 test -s "$root/frozen/historical_scores.parquet"
 case "$stage" in
@@ -29,7 +29,7 @@ case "$stage" in
   score)
     out=${2:?fresh confirmation output directory}
     workers=${3:?workers}
-    python -Bu -m evaluation.ioe_confirmation score --registration "$registration" --league "$league" \
+    python -Bu -m evaluation.ioe_confirmation score --report "$report" --league "$league" \
         --development results/ioe_edges --frozen "$root/frozen" --forecasts "$root/reference" --blocks "$blocks" \
         --processed "$processed" --raw data/raw --workers "$workers" --out "$out"
     ;;

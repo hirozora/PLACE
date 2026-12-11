@@ -4,7 +4,7 @@
 
 Compare PLACE with a two-stage forecast on the same matches. Player-informed LEM predicts the action. An action-conditioned feature GBDT predicts the actor for each possible action. Their product gives the two-stage joint distribution. Two further controls multiply the marginals of separately trained actor and action models, or PLACE's own marginals.
 
-Score the true actor–action pair on unique targets with a named actor and known zone. On shots, crosses and through balls from that set, score the actor conditional on the observed action class. Report NLL and descriptive Top-1 for each endpoint. The [six NLL comparisons per league](../../configs/registrations/2026-12-10_leagues.json) share a Bonferroni family. Three pooled training seeds score 278 development matches and 276 sealed matches, with 10,000 and 100,000 paired whole-match resamples, respectively.
+Score the true actor–action pair on unique targets with a named actor and known zone. On shots, crosses and through balls from that set, score the actor conditional on the observed action class. Report NLL and descriptive Top-1 for each endpoint. The [six NLL comparisons per league](../../docs/PROTOCOL.md#forecast-comparisons) share a Bonferroni family. Three pooled training seeds score 278 development matches and 276 sealed matches, with 10,000 and 100,000 paired whole-match resamples, respectively.
 
 ## Results
 

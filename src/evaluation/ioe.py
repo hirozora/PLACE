@@ -1,5 +1,5 @@
 """Involvement over expected (IOE) on cross-fitted forecasts, its split by the relation of the candidate to the anchor,
-the participation-location-decision decomposition of shots, crosses and through balls, and the registered checks.
+the participation-location-decision decomposition of shots, crosses and through balls, and the four validity checks.
 
 Inputs: runs/crossfit/<model>/<fold>/<seed>/{forecast.npz, cells.npz} of the reference model R (PLACE with the
 position group only) and of PLACE F. Average the candidate-action and cell probabilities over seeds. Score each query
