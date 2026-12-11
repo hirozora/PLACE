@@ -1,0 +1,45 @@
+{
+  "name": "Italy",
+  "events": "events/events_Italy.json",
+  "matches": 322,
+  "manifest": "configs/manifests/Italy.json",
+  "game_offset": 3000,
+  "games": {
+    "pretraining": [
+      0,
+      70
+    ],
+    "pretraining_selection": [
+      70,
+      88
+    ],
+    "internal_training": [
+      88,
+      178
+    ],
+    "development_training": [
+      88,
+      264
+    ],
+    "development": [
+      264,
+      322
+    ],
+    "sealed": [
+      322,
+      380
+    ]
+  },
+  "profile_cuts": [
+    70,
+    88,
+    178,
+    264
+  ],
+  "prefix_suffix_games": [
+    0,
+    88,
+    178,
+    264
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "windows": {
+    "early": [
+      88,
+      206
+    ],
+    "late": [
+      206,
+      323
+    ]
+  },
+  "bootstrap": {
+    "replicates": 10000,
+    "seed": 20260715,
+    "quantiles": [
+      0.025,
+      0.975
+    ]
+  },
+  "minimum_opportunities": 100,
+  "coverage": {
+    "early_edges": 4275,
+    "late_edges": 4155,
+    "both": 2715,
+    "interaction_both": 1788,
+    "early_identifiable": 3224,
+    "late_identifiable": 3274,
+    "primary_list": 60,
+    "primary_list_no_exposure": 5,
+    "primary_list_low_exposure": 12,
+    "primary_list_unidentifiable_with_exposure": 10,
+    "primary_teams": 19,
+    "unevaluable_teams": [
+      1619
+    ],
+    "correlation_teams": {
+      "eb_total": 20,
+      "eb_interaction": 20,
+      "eb_raw": 20,
+      "eb_strength": 20,
+      "eb_position": 20,
+      "eb_position_side": 20,
+      "unshrunk_total": 20,
+      "unshrunk_interaction": 20,
+      "unshrunk_raw": 20,
+      "unshrunk_strength": 20,
+      "unshrunk_position": 20,
+      "unshrunk_position_side": 20
+    }
+  },
+  "early_priors": {
+    "total": {
+      "center": 0.0,
+      "variance": 8.2393081677903
+    },
+    "interaction": {
+      "center": 0.0,
+      "variance": 0.9754736297545974
+    },
+    "raw": {
+      "center": 6.5094973811314025,
+      "variance": 17.279193747830735
+    },
+    "strength": {
+      "center": 0.0,
+      "variance": 11.708548761072175
+    },
+    "position": {
+      "center": 0.0,
+      "variance": 11.710190549342144
+    },
+    "position_side": {
+      "center": 0.0,
+      "variance": 9.183518981242178
+    }
+  },
+  "metrics": {
+    "eb_total": {
+      "point": 0.5561680937499156,
+      "ci": [
+        0.5064114036601576,
+        0.6022334214144484
+      ]
+    },
+    "eb_interaction": {
+      "point": 0.23689756436611797,
+      "ci": [
+        0.16301775959516002,
+        0.30813550128595596
+      ]
+    },
+    "eb_raw": {
+      "point": 0.4285004708464478,
+      "ci": [
+        0.38532383009426463,
+        0.4698050007159797
+      ]
+    },
+    "eb_strength": {
+      "point": 0.39877910471977546,
+      "ci": [
+        0.3505883851635084,
+        0.4448636332993272
+      ]
+    },
+    "eb_position": {
+      "point": 0.5238018197187096,
+      "ci": [
+        0.47637440560278904,
+        0.5681899118977928
+      ]
+    },
+    "eb_position_side": {
+      "point": 0.34078754608152473,
+      "ci": [
+        0.2926361077799211,
+        0.38721507982256537
+      ]
+    },
+    "unshrunk_total": {
+      "point": 0.5466908311089596,
+      "ci": [
+        0.4946133693789593,
+        0.5948566222230841
+      ]
+    },
+    "unshrunk_interaction": {
+      "point": 0.22609635907803544,
+      "ci": [
+        0.14794074522858447,
+        0.3014455641801321
+      ]
+    },
+    "unshrunk_raw": {
+      "point": 0.43082801770908546,
+      "ci": [
+        0.3862291498759929,
+        0.4734172087820136
+      ]
+    },
+    "unshrunk_strength": {
+      "point": 0.3975700149097183,
+      "ci": [
+        0.3476821521998691,
+        0.44521317446616493
+      ]
+    },
+    "unshrunk_position": {
+      "point": 0.5174913171002895,
+      "ci": [
+        0.4688829547483153,
+        0.5629745768034219
+      ]
+    },
+    "unshrunk_position_side": {
+      "point": 0.33646014777770744,
+      "ci": [
+        0.28694741338104374,
+        0.38417998068486664
+      ]
+    },
+    "top3": {
+      "point": 1.396536520448003,
+      "ci": [
+        0.8869019826277915,
+        2.029405878351442
+      ],
+      "undefined_draws": 0
+    }
+  },
+  "paired_differences": {
+    "eb_total_minus_eb_raw": {
+      "point": 0.12766762290346778,
+      "ci": [
+        0.10887332207194016,
+        0.1464619237349954
+      ],
+      "fisher_difference": 0.1692094675800102,
+      "fisher_ci": [
+        0.1395459708330506,
+        0.19887296432696983
+      ]
+    },
+    "eb_total_minus_eb_strength": {
+      "point": 0.15738898903014015,
+      "ci": [
+        0.13635443019935023,
+        0.17842354786093007
+      ],
+      "fisher_difference": 0.2050715866200264,
+      "fisher_ci": [
+        0.1744528246457133,
+        0.2356903485943395
+      ]
+    },
+    "eb_total_minus_eb_position": {
+      "point": 0.032366274031205955,
+      "ci": [
+        0.017306774710761075,
+        0.04742577335165084
+      ],
+      "fisher_difference": 0.04570312578004754,
+      "fisher_ci": [
+        0.02375545190466533,
+        0.06765079965542975
+      ]
+    },
+    "eb_total_minus_eb_position_side": {
+      "point": 0.21538054766839088,
+      "ci": [
+        0.18152827806320676,
+        0.249232817273575
+      ],
+      "fisher_difference": 0.2722846283563901,
+      "fisher_ci": [
+        0.2261594017989381,
+        0.3184098549138421
+      ]
+    },
+    "unshrunk_total_minus_unshrunk_raw": {
+      "point": 0.11586281339987409,
+      "ci": [
+        0.09537834477882394,
+        0.13634728202092422
+      ],
+      "fisher_difference": 0.15273632413472826,
+      "fisher_ci": [
+        0.12139014171720595,
+        0.18408250655225056
+      ]
+    },
+    "unshrunk_total_minus_unshrunk_strength": {
+      "point": 0.14912081619924128,
+      "ci": [
+        0.127112721945636,
+        0.17112891045284656
+      ],
+      "fisher_difference": 0.1928898713360594,
+      "fisher_ci": [
+        0.1612519247276371,
+        0.22452781794448168
+      ]
+    },
+    "unshrunk_total_minus_unshrunk_position": {
+      "point": 0.029199514008670047,
+      "ci": [
+        0.012379927654392255,
+        0.04601910036294784
+      ],
+      "fisher_difference": 0.04074185522968299,
+      "fisher_ci": [
+        0.01655608837563585,
+        0.06492762208373012
+      ]
+    },
+    "unshrunk_total_minus_unshrunk_position_side": {
+      "point": 0.2102306833312521,
+      "ci": [
+        0.17526338743219608,
+        0.24519797923030814
+      ],
+      "fisher_difference": 0.2635538970427391,
+      "fisher_ci": [
+        0.21622600575256723,
+        0.310881788332911
+      ]
+    }
+  },
+  "permutation": {
+    "eb_total": {
+      "p_one_sided": 9.999000099990002e-05,
+      "movable_lines": 2700,
+      "draws": 10000,
+      "undefined": 0,
+      "null_mean": 0.2643620605928017
+    },
+    "eb_interaction": {
+      "p_one_sided": 9.999000099990002e-05,
+      "movable_lines": 1756,
+      "draws": 10000,
+      "undefined": 0,
+      "null_mean": 0.013276233043415948
+    }
+  },
+  "primary": {
+    "persistence": true,
+    "shortlist": true
+  },
+  "total_list_side": {
+    "lines": 60,
+    "same": 47
+  }
+}

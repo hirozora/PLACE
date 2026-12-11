@@ -1,0 +1,39 @@
+{
+  "name": "Germany",
+  "events": "events/events_Germany.json",
+  "matches": 306,
+  "manifest": "configs/manifests/Germany_season.json",
+  "game_offset": 2000,
+  "games": {
+    "pretraining": [
+      0,
+      70
+    ],
+    "pretraining_selection": [
+      70,
+      88
+    ],
+    "internal_training": [
+      88,
+      153
+    ],
+    "development_training": [
+      88,
+      214
+    ],
+    "development": [
+      214,
+      260
+    ],
+    "sealed": [
+      260,
+      306
+    ]
+  },
+  "profile_cuts": [
+    214
+  ],
+  "prefix_suffix_games": [
+    260
+  ]
+}

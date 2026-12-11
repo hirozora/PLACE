@@ -1,0 +1,16 @@
+{
+  "kind": "leagues",
+  "title": "League stage, development matches",
+  "split": "development",
+  "actor_baselines": "configs/actor_baselines.json",
+  "seeds": [
+    20260715,
+    20260716,
+    20260717
+  ],
+  "resamples": 10000,
+  "families": {
+    "technical": 2,
+    "player_action": 6
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "events": "events/events_England.json",
+  "matches": "matches/matches_England.json",
+  "position_overrides": [],
+  "card_overrides": [],
+  "fine_role_min_events": 10
+}

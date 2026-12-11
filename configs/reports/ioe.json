@@ -1,0 +1,39 @@
+{
+  "kind": "ioe",
+  "title": "Involvement over expected (IOE): Premier League games 88–322, cross-fitted by match",
+  "folds": "configs/crossfit/England_folds.json",
+  "seeds": [
+    20260715,
+    20260716,
+    20260717
+  ],
+  "reference": "place_group_only",
+  "full": "place",
+  "actions": [
+    "shot",
+    "cross",
+    "through_ball"
+  ],
+  "minutes": {
+    "players": 900,
+    "halves": 450
+  },
+  "null": {
+    "replicates": 1000,
+    "seed": 20260716
+  },
+  "franks_resamples": 200,
+  "criteria": {
+    "group_ratio": [
+      0.95,
+      1.05
+    ],
+    "ece": 0.01,
+    "term_share": 0.05,
+    "dispersion_quantile": 0.99
+  },
+  "table_size": 10,
+  "playerank": "data/raw/ratings/playerank.json",
+  "resamples": 10000,
+  "bootstrap_seed": 20260715
+}

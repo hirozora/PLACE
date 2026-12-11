@@ -1,0 +1,45 @@
+{
+  "name": "Spain",
+  "events": "events/events_Spain.json",
+  "matches": 323,
+  "manifest": "configs/manifests/Spain.json",
+  "game_offset": 4000,
+  "games": {
+    "pretraining": [
+      0,
+      70
+    ],
+    "pretraining_selection": [
+      70,
+      88
+    ],
+    "internal_training": [
+      88,
+      169
+    ],
+    "development_training": [
+      88,
+      266
+    ],
+    "development": [
+      266,
+      323
+    ],
+    "sealed": [
+      323,
+      380
+    ]
+  },
+  "profile_cuts": [
+    70,
+    88,
+    169,
+    266
+  ],
+  "prefix_suffix_games": [
+    0,
+    88,
+    169,
+    266
+  ]
+}

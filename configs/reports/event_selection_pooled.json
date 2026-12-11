@@ -1,0 +1,31 @@
+{
+  "kind": "event_selection",
+  "title": "Event models trained on the pooled internal scope, internal matches",
+  "split": "internal",
+  "seeds": [
+    20260715,
+    20260716,
+    20260717
+  ],
+  "resamples": 10000,
+  "place": "place",
+  "candidates": [
+    "seq2event_pooled",
+    "seq2event_tuned_pooled",
+    "seq2event_player_pooled",
+    "nmstpp_pooled",
+    "nmstpp_tuned_pooled",
+    "nmstpp_player_pooled",
+    "lem_pooled",
+    "lem_tuned_pooled",
+    "lem_player_pooled"
+  ],
+  "fitted": [
+    "seq2event_tuned_pooled",
+    "seq2event_player_pooled",
+    "nmstpp_tuned_pooled",
+    "nmstpp_player_pooled",
+    "lem_tuned_pooled",
+    "lem_player_pooled"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "encoders": {
+    "seq2event": {"window": 40, "action_embedding": 7, "continuous_embedding": 10, "heads": 1, "layers": 1, "ffn": 8, "readout": 64, "dropout": 0.1},
+    "nmstpp": {"window": 40, "heads": 1, "ffn": 1024, "dropout": 0.1}
+  }
+}

@@ -1,0 +1,116 @@
+# Reproducing the experiments
+
+Run commands from the repository root. Published tables and numerical summaries are in [results](../README.md#experiments-and-results). Raw files, training weights and per-match forecasts are built locally.
+
+## Environment
+
+The experiments used Python 3.13.5 and the CUDA 12.1 PyTorch development build pinned in [requirements.txt](../requirements.txt). Install that build from a matching wheel or use an environment that already provides it before installing the remaining dependencies. The pooled action-conditioned development export uses double-precision nvForest on the four devices assigned in the [execution configuration](../configs/execution/conditional_development.json). Each tree fit uses native CPU LightGBM. The sealed tree forecasts use native CPU inference.
+
+```bash
+python -m pip install -r requirements.txt
+python -m venv --system-site-packages .deps/forest-gpu
+.deps/forest-gpu/bin/python -m pip install -r requirements-gpu-inference.txt
+PYTHONPATH=.deps:src python -m pytest tests
+```
+
+## Data
+
+Place the league and entity files and PlayeRank scores in the [raw data layout](../data/README.md). Build the non-sealed blocks.
+
+```bash
+for league in England France Germany Italy Spain; do
+    bash scripts/build_data.sh "$league"
+done
+```
+
+## League development experiments
+
+The companion archive `PLACE-five-league-weights.zip` contains the fitted PLACE, player-informed LEM, feature GBDT, action-conditioned GBDT and position prior. It supplies all weights and tree selection curves needed for experiments 3–4. In a fresh copy of the repository with the development blocks built, extract the archive into the repository root, then forecast and score.
+
+```bash
+python -m zipfile -e ../PLACE-five-league-weights.zip .
+bash scripts/forecast_development_weights.sh cuda:0
+python src/conditional_actor_by_action.py --runs runs/leagues/pooled \
+    --results results/five_leagues/development --out results/player_action/by_action/scores.csv
+```
+
+### Training the pooled models
+
+Select native event recipes on the pooled internal training matches. Fit the two-layer PLACE model and its actor and action comparators on the pooled development training scope. Each scope is listed in [configs/training](../configs/training/).
+
+```bash
+for seed in 20260715 20260716 20260717; do
+    bash scripts/select_pooled_event_seed.sh "$seed" cuda:0
+done
+bash scripts/league_stage.sh cuda:0 development
+bash scripts/league_actor_appendix.sh
+for seed in 20260715 20260716 20260717; do
+    for encoder in seq2event nmstpp lem; do
+        bash scripts/encoder_place_seed.sh "$encoder" "$seed" cuda:0
+        for form in original tuned; do
+            bash scripts/league_event_seed.sh "$encoder" "$form" "$seed" cuda:0
+        done
+    done
+    for encoder in seq2event nmstpp; do
+        bash scripts/league_event_seed.sh "$encoder" player "$seed" cuda:0
+    done
+done
+bash scripts/report_paper_development.sh baseline_inventory
+bash scripts/report_paper_development.sh encoder_transfer
+python src/experiment_tables.py native --split development --results results
+python src/experiment_tables.py forecast --split development --results results
+python src/conditional_actor_by_action.py --runs runs/leagues/pooled \
+    --results results/five_leagues/development --out results/player_action/by_action/scores.csv
+```
+
+The [boosting specification](../configs/registrations/2026-12-11_actor_gbdt.json) records both fits. The published ordinary GBDT scores use three 6,400-tree fits with LightGBM's default `max_delta_step=0`. The fitting command above sets `max_delta_step=200` for both ordinary and action-conditioned trees. A fresh ordinary fit can therefore differ from the published weights. At learning rate 0.05 the constrained fit allows an absolute contribution of 10 per tree. The detailed league reports give the selected temperatures and tree counts.
+
+## English internal and cross-fitted experiments
+
+```bash
+bash scripts/train_place.sh internal cuda:0
+bash scripts/train_ablations.sh cuda:0
+bash scripts/crossfit.sh cuda:0
+bash scripts/report_all.sh
+```
+
+The reports cover the five ablations, individual IOE and the development connection study. The English development sufficient statistics in `results/ioe_edges/` supply the historical scores for the prospective study.
+
+## Prospective teammate connections
+
+The [published frozen list](../results/ioe_edges/confirmation/frozen_lists.csv) and [later outcomes](../results/ioe_edges/confirmation/primary_shortlist.csv) can be inspected directly. For an independent reproduction, freeze the historical nominations, fit the three pre-cutoff reference models, build the confirmation blocks, forecast, and write the confirmation to a fresh output directory.
+
+```bash
+export PYTHONPATH=.deps:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python -m evaluation.ioe_confirmation freeze \
+    --registration configs/registrations/2026-12-10_ioe_edges.json \
+    --development results/ioe_edges --out runs/ioe_confirmation/frozen
+for seed in 20260715 20260716 20260717; do
+    bash scripts/ioe_reference_seed.sh "$seed" cuda:0
+done
+bash scripts/ioe_confirmation.sh build
+bash scripts/ioe_confirmation.sh forecast cuda:0
+python -m evaluation.ioe_confirmation score \
+    --registration configs/registrations/2026-12-10_ioe_edges.json \
+    --league configs/leagues/England_season.json --development results/ioe_edges \
+    --frozen runs/ioe_confirmation/frozen --forecasts runs/ioe_confirmation/reference \
+    --blocks data/blocks/England_m5_confirmation --processed data/processed/England_m5_confirmation \
+    --raw data/raw --workers 8 --out runs/ioe_confirmation/report
+```
+
+## Five-league sealed forecasts
+
+The [sealed report configuration](../configs/reports/leagues_sealed.json) fixes the models, seeds and comparison families. In a fresh scoring workspace with the fitted pooled weights, build the five sealed inputs and start the single forecast and scoring run. The scoring script requires unused sealed forecast and report directories. It audits all five inputs before generating predictions.
+
+```bash
+for league in England France Germany Italy Spain; do
+    bash scripts/build_sealed.sh "$league"
+done
+bash scripts/league_stage.sh cuda:0 sealed
+```
+
+When all five scored summaries are available, the following command formats the actor, action and joint comparison tables. It reads only those summaries.
+
+```bash
+python src/experiment_tables.py forecast --split sealed --results results
+```

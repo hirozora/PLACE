@@ -1,0 +1,22 @@
+{
+  "experiment": "External event encoders with the complete PLACE predictor",
+  "date": "2026-12-10",
+  "stage": "Five development splits only, registered before any M3 outcome.",
+  "scope": "configs/training/pooled_development.json",
+  "model": "configs/place.json",
+  "seeds": [
+    20260715,
+    20260716,
+    20260717
+  ],
+  "families": [
+    "seq2event",
+    "nmstpp",
+    "lem"
+  ],
+  "representation": "Replace only the scene/history branch by the original event encoder. Two affine readouts of its state supply scene and anchor contexts. Use the complete PLACE candidate branch, clock and joint decoder with no profiles. Native query features are preserved, NMSTPP replaces its time and region output heads, LEM uses its two encoder layers and three native records with the same pretraining protocol.",
+  "training": "Full PLACE marked likelihood, final epoch and schedule, same matches and seeds. Original and tuned controls use their established recipes. LEM pretrains on the earlier 0–87 games per league. Fit raw-input normalization on training tokens only.",
+  "primary": "Per league, six paired action-NLL differences (original minus hybrid, tuned minus hybrid for each encoder). 10,000 paired whole-match resamples, two-sided Bonferroni intervals for six contrasts. Report every contrast and do not select a best encoder or pool significance across leagues.",
+  "comparison": "Report each hybrid versus the two-layer full PLACE on actor, action and actor-zone-action NLL with labelled descriptive differences. Action uses all unique targets. Actor and joint use named, known-zone targets. Average per-query losses over the three seeds before inference.",
+  "claim": "Transfer of the combined candidate representation, full head and training objective. Do not attribute gains specifically to player history. No standalone history control."
+}

@@ -1,0 +1,14 @@
+{
+  "python": ".deps/forest-gpu/bin/python",
+  "lock_dir": "work/queue/gpu_device_locks",
+  "max_batch_queries": 73728,
+  "candidate_rows_per_launch": 262144,
+  "card_memory_fraction": 0.80,
+  "kernel_duty_fraction": 0.80,
+  "max_workers_per_device": 2,
+  "devices": {
+    "20260715": {"England": 0, "Germany": 0, "Spain": 0, "France": 1, "Italy": 1},
+    "20260716": {"England": 2, "Germany": 2, "Spain": 2, "France": 3, "Italy": 3},
+    "20260717": {"England": 3, "Germany": 3, "Spain": 3, "France": 0, "Italy": 0}
+  }
+}

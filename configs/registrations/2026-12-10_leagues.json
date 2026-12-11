@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-10",
+  "experiment": "League stage: development check and sealed test of the five leagues",
+  "place": "PLACE as in configs/place.json",
+  "written_before": "any sealed data is built",
+  "training_scope": {
+    "pooled": "configs/training/pooled_development.json (832 games) when pooled training is retained",
+    "per_league": "configs/training/<league>_development.json otherwise"
+  },
+  "place_model": "place, or place_three_layers when three layers are retained under pooled training",
+  "profile_cuts": "within the training games: game 88 and the game aligned with England game 199 by kickoff (France 190, Germany 153, Italy 178, Spain 169); development and sealed games read the bank of the league's first development game",
+  "baselines": {
+    "boosted": "The effective 2026-12-11 amendment fixes the grid at 50, 100, 200, 400, 800, 1600, 3200 and 6400 trees, with a maximum absolute leaf contribution of 10 after shrinkage. Trees and temperature are chosen on the last 20% of training games in kickoff order, then refitted on all training games. See 2026-12-11_actor_gbdt.json for timing and the retained ordinary fits.",
+    "role_prior": "for the skill scores",
+    "event_pooled": "the nine forms on configs/training/pooled_internal.json (LEM pretraining on games 0–69 of each league, held out 70–87, refit 0–87); the strongest by the action NLL on England 199–265, refit on the pooled development scope with its recipe, epochs and temperature",
+    "event_per_league": "the strongest England internal form (lem_player) with its recipe, epochs and temperature, refit on each league's training games"
+  },
+  "games": {
+    "England": {
+      "development": [
+        266,
+        322
+      ],
+      "sealed": [
+        323,
+        379
+      ]
+    },
+    "France": {
+      "development": [
+        262,
+        321
+      ],
+      "sealed": [
+        322,
+        379
+      ]
+    },
+    "Germany": {
+      "development": [
+        214,
+        259
+      ],
+      "sealed": [
+        260,
+        305
+      ]
+    },
+    "Italy": {
+      "development": [
+        264,
+        321
+      ],
+      "sealed": [
+        322,
+        379
+      ]
+    },
+    "Spain": {
+      "development": [
+        266,
+        322
+      ],
+      "sealed": [
+        323,
+        379
+      ]
+    }
+  },
+  "seeds": [
+    20260715,
+    20260716,
+    20260717
+  ],
+  "families": {
+    "technical": [
+      "feature_gbdt minus PLACE, actor NLL: lower end above 0",
+      "strongest event model minus PLACE, action NLL: lower end above 0"
+    ],
+    "player_action": [
+      "pair and given, each against independent, own_marginals and two_stage: lower end above 0"
+    ]
+  },
+  "statistics": "per league: Bonferroni within each family (2 and 6), 100,000 paired resamples of whole matches on the sealed games (10,000 on the development games), mde80 reported; the coupling decomposition with point estimates",
+  "descriptive": "Top-1, macro-F1 and nDCG@3/5 (one relevant candidate; tied scores share the average discount of their positions) of the actor, action, pair and given endpoints, every seed scored separately",
+  "development": "an implementation check; from then on only bug fixes are allowed before the sealed scoring, and every fix is recorded",
+  "sealed": "the sealed games of every league are built after the development check and scored once",
+  "reports": [
+    "configs/reports/leagues_development.json",
+    "configs/reports/leagues_sealed.json"
+  ]
+}

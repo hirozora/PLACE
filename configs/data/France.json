@@ -1,0 +1,14 @@
+{
+  "events": "events/events_France.json",
+  "matches": "matches/matches_France.json",
+  "position_overrides": [],
+  "card_overrides": [
+    {
+      "match_id": 2500725,
+      "player_id": 25562,
+      "event_id": 182253612,
+      "reason": "Toulouse - Rennes 2017-08-26: red card at 70' in the match data (yellow at 25'); the dismissal event (foul, protest, 69.2') is tagged 1702 (yellow) instead of 1703 (second yellow)"
+    }
+  ],
+  "fine_role_min_events": 10
+}

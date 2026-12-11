@@ -1,0 +1,13 @@
+{
+  "scored_queries": 276715,
+  "unique_named_source_queries": 272249,
+  "source_buckets": 4466,
+  "players": 474,
+  "max_player_expectation_error": 1.1368683772161603e-12,
+  "unassigned_teammate_actual": 3324,
+  "unassigned_teammate_expected": 3338.0523854630437,
+  "position_training_games": [
+    0,
+    88
+  ]
+}
