@@ -172,9 +172,9 @@ def boosted(train, cfg, seed, conditional, dest):
     """
     threads = cfg["threads"]
     leaf_limit = cfg["max_abs_leaf_contribution"]
-    delta_step = leaf_limit / cfg["learning_rate"]
-    if not np.isfinite(delta_step) or delta_step <= 0:
+    if not np.isfinite(leaf_limit) or leaf_limit <= 0:
         raise ValueError("The bound on the contribution of one tree must be finite and positive")
+    delta_step = leaf_limit / cfg["learning_rate"] if conditional else cfg["ordinary_max_delta_step"]
     holdout = holdout_games(train, cfg["chronological_validation_share"])
     cut = holdout[0]
     split = ~np.isin(train.game, holdout)

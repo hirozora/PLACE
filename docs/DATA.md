@@ -114,7 +114,7 @@ At a query, the inputs read only records up to the query time:
 - For each of the 9 zones, the distribution of the player's on-ball records over the 18 classes in the matches before
   the cut, shrunk towards the group's distribution with 50 pseudo-counts.
 - The group's distribution is itself shrunk towards that of all players with 50 pseudo-counts.
-- The profile check of PLACE and the player-informed event forms read the difference between the centred
+- The player-informed forms of Seq2Event, NMSTPP and LEM read the difference between the centred
   log-probabilities of the player and of the group.
 
 ## Native inputs and actor features

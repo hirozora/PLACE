@@ -37,8 +37,6 @@ def audit(model, train, device):
     for key in ("roster", "valid", "group", "member", "opponent", "mem_action", "mem_zone", "mem_age",
                 "mem_earlier"):
         changed[key] = d[key][:, perm]
-    if model.use_profile:
-        changed["profile"] = d["profile"][:, perm]
     changed["slot"] = torch.where(d["slot"] >= 0, torch.argsort(perm)[d["slot"].clamp_min(0)], -1)
     shuffled, ss = model.forecast(changed)
     torch.testing.assert_close(shuffled, full[:, perm], atol=2e-6, rtol=1e-5)
@@ -77,13 +75,17 @@ def audit(model, train, device):
 def model_config(path, variant):
     cfg = json.loads(path.read_text())
     if variant:
-        cfg.update(json.loads(variant.read_text()))
+        settings = json.loads(variant.read_text())
+        unknown = settings.keys() - {"history", "window", "actor_action_coupling", "time_coupling"}
+        if unknown:
+            raise ValueError(f"Unknown ablation settings: {sorted(unknown)}")
+        cfg.update(settings)
     return cfg
 
 
 def build(cfg, task):
-    return Place(task["time_bins"]["bounds_seconds"], cfg["width"], cfg["layers"], cfg["heads"], cfg["pairwise"],
-                 **{k: cfg[k] for k in ("encoding", "profile", "history", "window", "actor_action_coupling", "time_coupling")})
+    return Place(task["time_bins"]["bounds_seconds"], cfg["width"], cfg["layers"], cfg["heads"],
+                 **{k: cfg[k] for k in ("history", "window", "actor_action_coupling", "time_coupling")})
 
 
 def fold_games(folds, fold, role):
@@ -110,7 +112,7 @@ def run(a):
     deterministic(a.seed)
     device = torch.device(a.device)
     model = build(cfg, task).to(device)
-    train = Block(training_parts(a), MODEL_INPUT, include_profiles=cfg["profile"])
+    train = Block(training_parts(a), MODEL_INPUT, include_profiles=False)
     write_json(a.out / "audit.json", audit(model, train, device))
     fit_model(model, train, device, a.seed, cfg["training"], a.out)
 
@@ -119,7 +121,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("task", "model", "leagues", "data", "out"):
         p.add_argument("--" + key, type=Path, required=True)
-    p.add_argument("--variant", type=Path, help="settings that replace those of --model (model checks, ablations)")
+    p.add_argument("--variant", type=Path, help="module settings from configs/ablations/")
     where = p.add_mutually_exclusive_group(required=True)
     where.add_argument("--scope", type=Path, help="training scope, configs/training/<name>.json")
     where.add_argument("--folds", type=Path, help="cross-fitting split, configs/crossfit/<league>_folds.json")

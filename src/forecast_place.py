@@ -30,7 +30,7 @@ def run(a):
         games = list(range(*league["games"][a.games]))
     else:
         games = fold_games(json.loads(a.folds.read_text()), a.fold, "scored")
-    val = Block([league_part(league, a.blocks, games, 0)], MODEL_INPUT, include_profiles=cfg["profile"])
+    val = Block([league_part(league, a.blocks, games, 0)], MODEL_INPUT, include_profiles=False)
     for name in a.outputs:
         if name == "forecast":
             export_forecast(model, val, device, a.out)
@@ -44,7 +44,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for key in ("task", "model", "league", "blocks", "run", "out"):
         p.add_argument("--" + key, type=Path, required=True)
-    p.add_argument("--variant", type=Path, help="settings that replace those of --model (model checks, ablations)")
+    p.add_argument("--variant", type=Path, help="module settings from configs/ablations/")
     which = p.add_mutually_exclusive_group(required=True)
     which.add_argument("--games", help="game range of the league configuration, such as internal or development")
     which.add_argument("--folds", type=Path, help="cross-fitting split; scores the games of --fold")

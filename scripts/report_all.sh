@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: bash scripts/report_all.sh
 # Recomputes the reports in results/ from the saved forecasts in runs/ (the league reports are written by
-# scripts/league_stage.sh).
+# scripts/forecast_leagues.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=.deps:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1

@@ -34,6 +34,7 @@ def test_leaf_bound_and_fixed_grid_in_a_real_fit(tmp_path):
     reg = json.loads((root / "configs/registrations/2026-12-11_actor_gbdt.json").read_text())
     assert cfg["trees"] == reg["trees"] == [50, 100, 200, 400, 800, 1600, 3200, 6400]
     assert cfg["max_abs_leaf_contribution"] / cfg["learning_rate"] == reg["max_delta_step"] == 200
+    assert cfg["ordinary_max_delta_step"] == 0
     cfg.update(trees=[1, 2, 4], max_abs_leaf_contribution=0.001, threads=1, min_data_in_leaf=2)
     rng = np.random.default_rng(82)
     x = rng.normal(size=(160, 4, 1)).astype("f")
@@ -54,6 +55,11 @@ def test_leaf_bound_and_fixed_grid_in_a_real_fit(tmp_path):
     (run / "fit.json").write_text(json.dumps(fit))
     with pytest.raises(ValueError, match="registered settings"):
         Report.trees(r, [name], cfg)
+    ordinary = tmp_path / "feature_gbdt" / str(seed)
+    boosted(train, dict(cfg, max_abs_leaf_contribution=10), seed, False, ordinary)
+    ordinary_fit = json.loads((ordinary / "fit.json").read_text())
+    assert ordinary_fit["max_delta_step"] == 0
+    assert 0.001 < ordinary_fit["observed_max_abs_leaf"] < 10
 
 
 def test_report_retains_ordinary_fit_only_if_registered_selection_agrees(tmp_path):

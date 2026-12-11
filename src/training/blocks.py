@@ -9,7 +9,7 @@ import torch
 from blocks.inputs import META
 
 # Inputs of the PLACE model.
-MODEL_INPUT = ("roster", "valid", "actor", "token", "area", "age", "rank", "strict", "context", "offset", "mem_action",
+MODEL_INPUT = ("roster", "valid", "token", "area", "age", "rank", "strict", "context", "offset", "mem_action",
                "mem_zone", "mem_age", "mem_earlier", "reference", "home", "member")
 
 

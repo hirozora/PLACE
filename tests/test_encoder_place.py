@@ -40,7 +40,7 @@ def test_native_encoder_with_unmodified_place_decoder(family):
     assert EncoderPlace.decode is Place.decode and EncoderPlace.loss is Place.loss
     with torch.no_grad():
         torch.testing.assert_close(model.state(batch)[1], base.state(batch)[1])
-        torch.testing.assert_close(model.state(batch)[3], base.state(batch)[3])
+        assert model.state(batch)[0].shape == model.state(batch)[2].shape == (n, cfg["width"])
     assert audit(model, b, "cpu")["known_unknown_tied_censored"]
     model.train()
     model.loss(batch).backward()

@@ -10,13 +10,11 @@ import numpy as np
 from baselines.actors import grid_choice, max_abs_leaf_output
 from eventdata.schema import ACTIONS
 from evaluation.metrics import Evaluation, identity_measures, ndcg
-from evaluation.player_action import decomposition, two_stage
-from evaluation.returns import return_slots
+from evaluation.player_action import two_stage
 from training.io import write_csv, write_json, write_text
 
 LINEAR = {"role_prior", "recency", "logit_distance", "logit_transition", "logit_features"}
-METRICS = ["full", "actor", "team", "within", "action", "joint", "clock", "pair", "given", "return_binary",
-           "actual_return", "actor_top1", "action_top1", "macro_f1", "actor_skill"]
+METRICS = ["full", "actor", "team", "within", "action", "joint", "clock", "pair", "given", "actor_top1", "action_top1", "macro_f1", "actor_skill"]
 
 
 class Report:
@@ -30,8 +28,7 @@ class Report:
         self.descriptive = {}
 
     def path(self, name, seed):
-        folder = self.runs / name if name in LINEAR else self.runs / name / str(seed)
-        return folder / ("forecast.npy" if name.endswith("_given_action") else "forecast.npz")
+        return self.runs / name / str(seed) / "forecast.npz"
 
     def denominators(self):
         ev, m = self.ev, self.ev.meta
@@ -107,9 +104,8 @@ class Report:
         self.summary["models"] = {n: {k: float(v) for k, v in r.items() if k in METRICS and np.isfinite(v)} for n, r in avg.iterrows()}
         self.summary["by_seed"] = {f"{r['model']}/{int(r['seed'])}": {k: float(v) for k, v in r.items() if k in METRICS and np.isfinite(v)}
                                    for r in per_seed.to_dict("records")}
-        return avg
 
-    def trees(self, names, boosting=None):
+    def trees(self, names, boosting):
         """Report selection on the eligible grid and check it against the saved fit."""
         out = {}
         for name in names:
@@ -119,21 +115,19 @@ class Report:
                 curve = json.loads((self.runs / name / str(seed) / "holdout_curve.json").read_text())
                 if fit["grid"] != curve:
                     raise ValueError(f"Selection curve disagrees with fit for {name}/{seed}")
-                checked = {}
-                if boosting is not None:
-                    grid, bound = boosting["trees"], boosting["max_abs_leaf_contribution"]
-                    if name == "feature_gbdt_given_action":
-                        if ([v[1] for v in curve] != grid
-                                or fit["max_delta_step"] != bound / boosting["learning_rate"]
-                                or fit["max_abs_leaf_contribution"] != bound):
-                            raise ValueError(f"Conditional booster does not match the registered settings at {seed}")
-                    curve = [v for v in curve if v[1] in grid]
-                    if [v[1] for v in curve] != grid:
-                        raise ValueError(f"Incomplete registered tree grid for {name}/{seed}")
-                    peak = max_abs_leaf_output(self.runs / name / str(seed) / "model.txt")
-                    if peak > bound + 1e-12:
-                        raise ValueError(f"Leaf contribution {peak} exceeds {bound} for {name}/{seed}")
-                    checked = dict(max_abs_leaf_contribution=bound, observed_max_abs_leaf=peak)
+                grid, bound = boosting["trees"], boosting["max_abs_leaf_contribution"]
+                if name == "feature_gbdt_given_action":
+                    if ([v[1] for v in curve] != grid
+                            or fit["max_delta_step"] != bound / boosting["learning_rate"]
+                            or fit["max_abs_leaf_contribution"] != bound):
+                        raise ValueError(f"Conditional booster does not match the registered settings at {seed}")
+                curve = [v for v in curve if v[1] in grid]
+                if [v[1] for v in curve] != grid:
+                    raise ValueError(f"Incomplete registered tree grid for {name}/{seed}")
+                peak = max_abs_leaf_output(self.runs / name / str(seed) / "model.txt")
+                if peak > bound + 1e-12:
+                    raise ValueError(f"Leaf contribution {peak} exceeds {bound} for {name}/{seed}")
+                checked = dict(max_abs_leaf_contribution=bound, observed_max_abs_leaf=peak)
                 if tuple(grid_choice(curve, 1e-12)) != (fit["train_holdout_nll"], fit["trees"], fit["temperature"]):
                     raise ValueError(f"Saved tree count, temperature or loss disagrees with selection for {name}/{seed}")
                 out[name][str(seed)] = dict(trees=fit["trees"], temperature=fit["temperature"],
@@ -142,69 +136,6 @@ class Report:
                                             holdout_games=[fit["chronological_start"], fit["train_stop"] - 1],
                                             curve=[dict(trees=n, holdout_nll=v, temperature=t) for v, n, t in curve], **checked)
         self.summary["trees"] = out
-
-    def event_fits(self, names, source):
-        out = {}
-        for name in names:
-            out[name] = {}
-            for seed in self.seeds:
-                s = json.loads((source / name / str(seed) / "selection.json").read_text())
-                out[name][str(seed)] = dict(recipe=s["recipe"], epochs=s["epoch"], temperature=s["temperature"])
-        self.summary["event_fits"] = out
-
-
-def baseline_comparison(r, cfg):
-    ev = r.ev
-    r.denominators()
-    for seed in r.seeds:
-        p = r.place(cfg["place"], seed)
-        r.describe("action", cfg["place"], seed, p.sum(1))
-        r.describe("actor", cfg["place"], seed, p.sum(2))
-        for name in cfg["actor_models"]:
-            pi = ev.actor_baseline(name, seed, r.path(name, seed))
-            r.describe("actor", name, seed, pi[ev.unique])
-        for name in cfg["event_models"]:
-            e = ev.event_model(name, seed, r.path(name, seed))
-            r.describe("action", name, seed, e)
-    avg = r.means()
-    if "selection" in cfg:
-        sel = cfg["selection"]
-        actor = avg.loc[sel["actor_candidates"], "actor"].idxmin()
-        event = avg.loc[sel["event_candidates"], "action"].idxmin()
-        if (actor, event) != (cfg["actor_comparator"], cfg["event_comparator"]):
-            raise ValueError(f"Selection {actor}, {event} differs from the configured comparators")
-        r.summary["selection"] = dict(strongest_actor_baseline=actor, strongest_event_model=event,
-                                      actor_candidates=sel["actor_candidates"], event_candidates=sel["event_candidates"])
-    r.comparisons([(cfg["actor_comparator"], cfg["place"], ["actor", "team", "within"]),
-                   (cfg["event_comparator"], cfg["place"], ["action"])])
-    r.trees(cfg["boosted"])
-    if "event_fits" in cfg:
-        r.event_fits(cfg["event_fits"], r.runs.parent / "internal")
-    r.finish_descriptive()
-
-
-def model_checks(r, cfg):
-    ev = r.ev
-    ev.set_returns(return_slots(ev.game, ev.meta, r.blocks))
-    for seed in r.seeds:
-        r.place(cfg["place"], seed, full=cfg["full"])
-        for name in cfg["variants"]:
-            r.place(name, seed, full=cfg["full"])
-        ev.actor_baseline(cfg["actor_baseline"], seed, r.path(cfg["actor_baseline"], seed))
-    r.means()
-    rule = cfg["retention"]
-    decisions = {}
-    for name in cfg["variants"]:
-        gains = r.comparisons([(cfg["place"], name, cfg["metrics"])])
-        q = {g["metric"]: g for g in gains}
-        decisions[name] = bool(q["joint"]["point"] >= rule["min_gain"] and q["joint"]["ci"][0] > rule["lower_gt"]
-                               and q["action"]["ci"][0] > rule["action_lower_gt"])
-    r.summary["retained"] = decisions
-    r.summary["return_opportunities"] = dict(opportunities=int(ev.masks["return_binary"].sum()),
-                                             returns=int(ev.masks["actual_return"].sum()))
-    returns = [(cfg["place"], v, ["return_binary", "actual_return"]) for v in cfg["return_variants"]]
-    returns += [(cfg["actor_baseline"], m, ["return_binary", "actual_return"]) for m in [cfg["place"], *cfg["return_variants"]]]
-    r.comparisons(returns)
 
 
 def ablations(r, cfg):
@@ -222,20 +153,6 @@ def ablations(r, cfg):
         q = {g["metric"]: g for g in r.comparisons([(name, cfg["place"], cfg["metrics"])])}
         gains[name] = bool(q[cfg["main_metric"]]["ci"][0] > 0)
     r.summary["module_gain"] = dict(main_metric=cfg["main_metric"], gains=gains)
-    r.finish_descriptive()
-
-
-def event_selection(r, cfg):
-    """Strongest event model among the candidates: the lowest seed-mean action NLL on the evaluation games."""
-    ev = r.ev
-    for seed in r.seeds:
-        for name in cfg["candidates"]:
-            e = ev.event_model(name, seed, r.path(name, seed))
-            r.describe("action", name, seed, e)
-    avg = r.means()
-    r.summary["event_selection"] = dict(strongest_event_model=str(avg.loc[cfg["candidates"], "action"].idxmin()),
-                                        candidates=cfg["candidates"])
-    r.event_fits(cfg["fitted"], r.runs)
     r.finish_descriptive()
 
 
@@ -299,37 +216,9 @@ def leagues(r, cfg):
         raise ValueError("Family sizes differ from the configuration")
     r.summary["families"] = {name: dict(size=len(items), passed=[bool(c["ci"][0] > 0) for c in items])
                              for name, items in (("technical", technical), ("player_action", player_action))}
-    r.summary["decomposition"] = decomposition(ev.game_losses(), place)
     fits = {s: json.loads((r.runs / event / str(s) / "fit.json").read_text()) for s in r.seeds}
     r.summary["event_fits"] = {event: {str(s): dict(recipe=f["recipe"], epochs=f["epoch"], temperature=f["temperature"])
                                        for s, f in fits.items()}}
-    r.finish_descriptive()
-
-
-def player_action_forecast(r, cfg):
-    ev = r.ev
-    r.denominators()
-    model = cfg["place"]
-    for seed in r.seeds:
-        current = ev.place(model, seed, r.path(model, seed), with_pairs=True)
-        h = ev.actor_baseline(cfg["actor"], seed, r.path(cfg["actor"], seed))
-        e = ev.load_baseline(r.path(cfg["event"], seed), "logp")
-        event = ev.expand(e)
-        loss, extra = ev.action(event)
-        ev.record(cfg["event"], seed, loss, extra)
-        pipeline = two_stage(ev, r.runs / cfg["conditional"] / str(seed), e)
-        tables = [(model, current), ("independent", h[:, :, None] * event[:, None]),
-                  ("own_marginals", current.sum(2)[:, :, None] * current.sum(1)[:, None]),
-                  ("two_stage", ev.expand(pipeline))]
-        for name, table in tables[1:]:
-            ev.record(name, seed, ev.player_action(table))
-        for name, table in tables:
-            r.describe("pair", name, seed, table[ev.unique])
-            r.describe("given", name, seed, table[ev.unique])
-        r.describe("actor", "two_stage", seed, pipeline.sum(2))
-    r.means()
-    r.comparisons([(c, model, ["pair", "given"]) for c in ("independent", "own_marginals", "two_stage")])
-    r.summary["decomposition"] = decomposition(ev.game_losses(), model)
     r.finish_descriptive()
 
 
@@ -351,15 +240,6 @@ def results_markdown(s):
         lines += ["### Queries", "", "| Item | Count |", "|---|---:|"]
         lines += [f"| {k.replace('_', ' ')} | {v} |" for k, v in s["denominators"].items() if not isinstance(v, dict)]
         lines += [f"| {k.replace('_', ' ')} | {v} |" for k, v in s["denominators"].get("by_action", {}).items()] + [""]
-    if "event_selection" in s:
-        sel = s["event_selection"]
-        lines += ["### Selection", "", f"Strongest event model (lowest action NLL among {', '.join(sel['candidates'])}): "
-                  f"{sel['strongest_event_model']}.", ""]
-    if "selection" in s:
-        sel = s["selection"]
-        lines += ["### Selection", "", f"Strongest actor baseline (lowest actor NLL among {', '.join(sel['actor_candidates'])}): "
-                  f"{sel['strongest_actor_baseline']}. Strongest event model (lowest action NLL among the nine forms): "
-                  f"{sel['strongest_event_model']}.", ""]
     cols = [c for c in METRICS if any(c in v for v in s["models"].values())]
     lines += ["### Models (seed means)", "", "| Model | " + " | ".join(cols) + " |", "|---|" + "---:|" * len(cols)]
     for name, v in s["models"].items():
@@ -372,25 +252,11 @@ def results_markdown(s):
     if "families" in s:
         lines += ["", "### Families", "", "| Family | Comparisons | Lower end above zero |", "|---|---:|---:|"]
         lines += [f"| {k} | {v['size']} | {sum(v['passed'])} of {v['size']} |" for k, v in s["families"].items()]
-    if "retained" in s:
-        lines += ["", "### Retention", "", "| Variant | Retained |", "|---|---|"]
-        lines += [f"| {k} | {'yes' if v else 'no'} |" for k, v in s["retained"].items()]
     if "module_gain" in s:
         mg = s["module_gain"]
         lines += ["", f"### Module gains ({mg['main_metric']}: loss of the variant minus loss of PLACE)", "",
                   "| Variant | Lower end above zero |", "|---|---|"]
         lines += [f"| {k} | {'yes' if v else 'no'} |" for k, v in mg["gains"].items()]
-    if "return_opportunities" in s:
-        ro = s["return_opportunities"]
-        lines += ["", f"Return opportunities: {ro['opportunities']}, of which {ro['returns']} return to A."]
-    if "decomposition" in s:
-        lines += ["", "### Decomposition of the difference to the event-then-actor pipeline", "",
-                  "| Endpoint | Total difference | Marginal difference | Coupling gain of our model | Coupling gain of the pipeline | Coupling difference |",
-                  "|---|---:|---:|---:|---:|---:|"]
-        for endpoint, parts in s["decomposition"].items():
-            lines.append(f"| {endpoint} | " + " | ".join(fmt(parts[k]) for k in ("total_difference", "marginal_difference",
-                                                                              "joint_coupling", "two_stage_coupling",
-                                                                              "coupling_difference")) + " |")
     if "trees" in s:
         lines += ["", "### Trees and temperatures of the boosted models", "", "| Model | Seed | Trees | Temperature | Holdout NLL | Largest checkpoint |",
                   "|---|---:|---:|---:|---:|---:|"]
@@ -421,9 +287,6 @@ def results_markdown(s):
     return "\n".join(lines) + "\n"
 
 
-KINDS = dict(baseline_comparison=baseline_comparison, model_checks=model_checks, ablations=ablations,
-             player_action_forecast=player_action_forecast, leagues=leagues, event_selection=event_selection)
-
 def write_ioe(cfg, a):
     from evaluation.ioe import analyse, results_markdown as ioe_markdown
 
@@ -442,7 +305,6 @@ if __name__ == "__main__":
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--place", help="league stage: the PLACE model of the scope")
     p.add_argument("--event", help="league stage: the strongest event model")
-    p.add_argument("--decomposition-out", type=Path, help="save the league coupling diagnostic separately")
     p.add_argument("--processed", type=Path, help="IOE: processed tables of the league")
     p.add_argument("--raw", type=Path, help="IOE: raw data folder")
     a = p.parse_args()
@@ -456,11 +318,12 @@ if __name__ == "__main__":
             if a.place is None or a.event is None:
                 p.error("the league stage needs --place and --event")
             report = LeagueReport(cfg, json.loads(a.league.read_text()), a.runs, a.blocks, a.place, a.event)
-        else:
+            leagues(report, cfg)
+        elif cfg["kind"] == "ablations":
             report = Report(cfg, json.loads(a.league.read_text()), a.runs, a.blocks)
-        KINDS[cfg["kind"]](report, cfg)
-        if cfg["kind"] == "leagues" and a.decomposition_out is not None:
-            write_json(a.decomposition_out, report.summary.pop("decomposition"))
+            ablations(report, cfg)
+        else:
+            raise ValueError(f"Unknown report kind: {cfg['kind']}")
         write_json(a.out / "summary.json", report.summary)
         write_text(a.out / "RESULTS.md", results_markdown(report.summary))
     print("Wrote", a.out, flush=True)

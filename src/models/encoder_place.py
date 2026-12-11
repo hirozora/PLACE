@@ -20,28 +20,11 @@ class EncoderPlace(Place):
     def __init__(self, family, encoders, lem_rows, bounds, cfg):
         if (cfg["width"], cfg["heads"], cfg["history"]) != (64, 4, True):
             raise ValueError("Expected the full width-64 four-head candidate representation with in-match history")
-        if (
-            cfg["layers"],
-            cfg["encoding"],
-            cfg["profile"],
-            cfg["pairwise"],
-            cfg["window"],
-            cfg["actor_action_coupling"],
-            cfg["time_coupling"],
-        ) != (2, "separate", False, False, "full", True, True):
-            raise ValueError(
-                "The encoder comparison requires the two-layer PLACE with its full decoder and no profiles"
-            )
+        if (cfg["layers"], cfg["window"], cfg["actor_action_coupling"], cfg["time_coupling"]) != (2, "full", True, True):
+            raise ValueError("Encoder transfer uses the two-layer candidate encoder and full decoder")
         super().__init__(
-            bounds,
-            cfg["width"],
-            cfg["layers"],
-            cfg["heads"],
-            cfg["pairwise"],
-            **{
-                k: cfg[k]
-                for k in ("encoding", "profile", "history", "window", "actor_action_coupling", "time_coupling")
-            }
+            bounds, cfg["width"], cfg["layers"], cfg["heads"],
+            **{k: cfg[k] for k in ("history", "window", "actor_action_coupling", "time_coupling")}
         )
         # The native encoder replaces the PLACE scene/window branch. Its output supplies both decoder contexts.
         del (
@@ -89,12 +72,5 @@ class EncoderPlace(Place):
 
     def state(self, d):
         scene, anchor = self.context_from_native(self.native_state(d)).chunk(2, 1)
-        p = self.players(d)
-        # PLACE uses a separate-attention mask. On its candidate branch this is attention over the 24 candidates.
-        relations = p.new_zeros((len(p), 24, 24, 3))
-        for layer in self.encoder:
-            p = layer(p, relations, d["valid"], None)
-        p = self.norm(p)
-        member = d["member"].float()
-        holder = (p * member[..., None]).sum(1) / member.sum(1, keepdim=True)
-        return scene, p, anchor, holder
+        candidates = self.encode(self.players(d), d["valid"])
+        return scene, candidates, anchor

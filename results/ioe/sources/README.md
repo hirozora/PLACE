@@ -13,7 +13,7 @@ Partition the 276,715 named involvements in England matches 88–322 by relation
 | Opponent | 73,301 | 73,780.8 | 0.664 [0.562, 0.746] |
 | Unidentified team at query | 4 | 2.9 | 0.003 [−0.074, 0.035] |
 
-Position group explained 0.5% of the between-player variance in IOE per 90 and 24.2% in raw involvement per 90. The [detailed report](../RESULTS.md) gives the action decomposition, correlations between parts and within-position PlayeRank correlations. The [player](../players.csv) and [team](../teams.csv) tables give the component estimates.
+Position group explained 0.5% of the between-player variance in IOE per 90 and 24.2% in raw involvement per 90. The [detailed report](../RESULTS.md) gives the action decomposition, correlations between parts and within-position PlayeRank correlations. The [player](../players.csv) and [team](../teams.csv) tables give the component estimates. The [source counts](../../ioe_edges/sources.parquet) link these totals to individual senders.
 
 ## Conclusions
 

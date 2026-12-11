@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fit the four additional actor controls for the baseline tables. The role prior and the GBDT are supplied by the league stage.
+# Fit the four additional actor controls for the baseline tables. The role prior and the GBDT are supplied by the pooled forecast models.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=.deps:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1

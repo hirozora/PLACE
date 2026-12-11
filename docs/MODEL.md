@@ -137,9 +137,7 @@ recent records (LEM). Each outputs a distribution over the 18 classes.
 
 - **LEM pretraining**: LEM starts from field-wise pretraining on games 0–69 of every league of the training scope,
   with the number of epochs chosen on games 70–87 and the weights refit on games 0–87.
-- **Strongest event model**: the form with the lowest mean action NLL over the three seeds on England games 199–265,
-  player-informed LEM for the England training scope. It is refit on a larger training scope with the recipe, epochs
-  and temperature of its selection run.
+- The comparator is the native form with the lowest three-seed action NLL on England games 199–265 after pooled internal training. [Scores of all nine forms](../results/five_leagues/baselines/selection.csv) select player-informed LEM. Its selected recipe, epochs and temperature are used for the pooled development refit.
 
 ## Player–action forecast
 
@@ -152,6 +150,8 @@ recent records (LEM). Each outputs a distribution over the 18 classes.
 **Endpoints**
 - the NLL of the true (actor, action) pair;
 - the NLL of the true actor given the true action, over the targets that are shots, crosses or through balls.
+
+For either endpoint, the point estimates in the [full league tables](../results/five_leagues/README.md) also give the registered decomposition. The marginal contribution is the NLL of the independent product minus that of the product of PLACE marginals. Subtract this contribution from the two-stage-minus-PLACE NLL to obtain the coupling contribution.
 
 ## Evaluation
 

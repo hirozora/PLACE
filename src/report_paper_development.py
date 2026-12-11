@@ -33,14 +33,14 @@ def make_report(r, stage, families):
                     r.describe("action", n, seed, prob)
     r.means()
     s = r.summary
-    s.update(study=REPORT_NAMES[stage], title=f"{REPORT_NAMES[stage]} · {r.league}")
     if stage == "encoder_transfer":
         r.comparisons([(n, f + "_place", ["action"]) for f in families for n in (f, f + "_tuned")], family=6)
         s["descriptive_hybrid_minus_place"] = {
             f: {m: s["models"][f + "_place"][m] - s["models"]["place"][m] for m in ("actor", "action", "joint")}
             for f in families
         }
-    else:
+    s.update(study=REPORT_NAMES[stage], title=f"{REPORT_NAMES[stage]} · {r.league}")
+    if stage == "baseline_inventory":
         r.finish_descriptive()
     return s, render_report(s, stage, families)
 

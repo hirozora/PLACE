@@ -54,7 +54,7 @@ def test_combined_table_uses_the_correct_models_split_and_families(tmp_path):
     assert not partial.split("## Conclusions")[1].strip()
     bad = tmp_path / "England" / "summary.json"
     s = json.loads(bad.read_text())
-    s["place"] = "place_three_layers"
+    s["place"] = "place_group_only"
     bad.write_text(json.dumps(s))
     with pytest.raises(ValueError):
         table(tmp_path, "development")

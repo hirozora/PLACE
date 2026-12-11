@@ -83,7 +83,7 @@ def run(a):
             scope=a.scope.stem,
             model=str(a.model),
             seed=a.seed,
-            profiles=cfg["profile"],
+            profiles=False,
             history=cfg["history"],
             layers=cfg["layers"],
             warm_epochs=epochs if a.family == "lem" else 0,

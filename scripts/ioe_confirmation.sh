@@ -5,8 +5,8 @@ cd "$(dirname "$0")/.."
 stage=${1:?build, forecast or score}
 export PYTHONPATH=.deps:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
 root=runs/ioe_confirmation
-blocks=data/blocks/England_m5_confirmation
-processed=data/processed/England_m5_confirmation
+blocks=data/blocks/England_ioe_confirmation
+processed=data/processed/England_ioe_confirmation
 league=configs/leagues/England_season.json
 registration=configs/registrations/2026-12-10_ioe_edges.json
 test -s "$root/frozen/frozen_lists.csv"
@@ -27,11 +27,11 @@ case "$stage" in
     done
     ;;
   score)
-    development=${2:?path to the prepared development sufficient statistics}
+    out=${2:?fresh confirmation output directory}
     workers=${3:?workers}
     python -Bu -m evaluation.ioe_confirmation score --registration "$registration" --league "$league" \
-        --development "$development" --frozen "$root/frozen" --forecasts "$root/reference" --blocks "$blocks" \
-        --processed "$processed" --raw data/raw --workers "$workers" --out results/ioe_edges/confirmation
+        --development results/ioe_edges --frozen "$root/frozen" --forecasts "$root/reference" --blocks "$blocks" \
+        --processed "$processed" --raw data/raw --workers "$workers" --out "$out"
     ;;
   *) exit 2 ;;
 esac

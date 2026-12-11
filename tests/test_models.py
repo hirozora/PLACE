@@ -55,17 +55,15 @@ def test_player_form_loss_mixes_marginal_and_joint_likelihood():
 
 
 BOUNDS = [1.1, 1.5, 2.0, 2.4, 3.0, 3.8, 5.6]
-PLACE = dict(pairwise=False, encoding="separate", profile=False, history=True, window="full", actor_action_coupling=True,
-             time_coupling=True)
-SETTINGS = [{}, dict(pairwise=True), dict(encoding="relational"), dict(profile=True), dict(history=False),
-            dict(window="anchor"), dict(actor_action_coupling=False), dict(time_coupling=False),
-            dict(actor_action_coupling=False, time_coupling=False)]
+PLACE = dict(history=True, window="full", actor_action_coupling=True, time_coupling=True)
+SETTINGS = [{}, dict(history=False), dict(window="anchor"), dict(actor_action_coupling=False),
+            dict(time_coupling=False), dict(actor_action_coupling=False, time_coupling=False)]
 
 
 def place(change, seed=3):
     s = dict(PLACE, **change)
     torch.manual_seed(seed)
-    return Place(BOUNDS, 64, 2, 4, s.pop("pairwise"), **s)
+    return Place(BOUNDS, 64, 2, 4, **s)
 
 
 class ToyBlock:
@@ -92,7 +90,7 @@ def test_place_audit_in_every_setting():
 
 def test_variants_start_from_the_initial_values_of_place():
     reference = place({}).state_dict()
-    for change in SETTINGS[2:]:
+    for change in SETTINGS[1:]:
         state = place(change).state_dict()
         assert state.keys() == reference.keys()
         assert all(torch.equal(state[k], reference[k]) for k in state)
@@ -105,13 +103,10 @@ def test_every_setting_switches_off_its_part():
     profile = dict(base, profile=torch.randn_like(base["profile"]))
     records = dict(base, mem_action=torch.zeros_like(base["mem_action"]))
     with torch.no_grad():
-        # PLACE reads the candidate's records and not the profile difference; the profile check reads the profile;
-        # without the history, the candidate's records do not enter.
+        # Personal histories enter the full model and are omitted by the group reference.
         model = place({}).eval()
         torch.testing.assert_close(model.forecast(profile), model.forecast(base), atol=0, rtol=0)
         assert not torch.equal(model.forecast(records)[0], model.forecast(base)[0])
-        model = place(dict(profile=True)).eval()
-        assert not torch.equal(model.forecast(profile)[0], model.forecast(base)[0])
         model = place(dict(history=False)).eval()
         torch.testing.assert_close(model.forecast(records), model.forecast(base), atol=0, rtol=0)
         # Anchor window: records before the query time do not enter.
@@ -120,13 +115,11 @@ def test_every_setting_switches_off_its_part():
         assert earlier.any() and (base["age"] == 0).any()
         changed = dict(base, area=torch.where(earlier, (base["area"] + 1) % 9, base["area"]))
         torch.testing.assert_close(model.forecast(changed), model.forecast(base), atol=0, rtol=0)
-        # Separate encoding (PLACE): the candidate outputs do not read the records; relational encoding does.
+        # Candidate outputs depend only on the candidate inputs.
         changed = dict(base, area=(base["area"] + 1) % 9)
         model = place({}).eval()
         torch.testing.assert_close(model.state(changed)[1], model.state(base)[1], atol=0, rtol=0)
         assert not torch.equal(model.state(changed)[0], model.state(base)[0])
-        model = place(dict(encoding="relational")).eval()
-        assert not torch.equal(model.state(changed)[1], model.state(base)[1])
         # Couplings: without the time coupling, cells and actions do not depend on the bin; without the actor-action
         # coupling, the actions do not depend on the candidate.
         k0, k5 = (torch.full_like(base["action"], k) for k in (0, 5))

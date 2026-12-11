@@ -279,8 +279,6 @@ def prepare(cfg, league, runs, blocks, processed, player_csv, out):
     write_parquet(out / "sources.parquet", led, index=False)
     for label, last in (("development", cut), ("confirmation", stop)):
         c = max(v for v in banks if v <= last)
-        strata = stratum_table(ed[KEY].drop_duplicates(), banks[c], sides[c])
-        write_parquet(out / f"strata_{label}.parquet", strata, index=False)
         ids, groups = banks[c]
         save_npz(out / f"cutoff_{label}.npz", ids=ids, group=groups, side=sides[c])
     all_edges, pitch = write_match_edges(ed, processed, manifest, start, stop, out)

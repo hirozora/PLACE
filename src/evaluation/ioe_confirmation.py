@@ -158,6 +158,8 @@ if __name__ == "__main__":
     else:
         if not (a.frozen / "historical_scores.parquet").is_file() or not (a.frozen / "frozen_lists.csv").is_file():
             raise FileNotFoundError("Both historical scores and nominated lists must already be frozen")
+        if a.out.exists() and any(a.out.iterdir()):
+            raise FileExistsError(f"Prospective confirmation requires an empty output directory: {a.out}")
         a.out.mkdir(parents=True, exist_ok=True)
         with (a.out / "SCORING_STARTED").open("x") as log:
             log.write("Prospective England teammate confirmation, games 323–379.\n")

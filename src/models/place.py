@@ -1,16 +1,6 @@
-"""PLACE: attention over the 24 candidate tokens and, separately, over a scene token and the window records, with a
-decoder that joins both over the cells (time bin, candidate, zone) and the action of every cell.
-
-Settings (configs/place.json holds those of PLACE; every parameter is created in all settings, so a variant starts
-from the same initial values as PLACE with the same seed):
-- encoding: "separate" (PLACE) encodes the candidates and the scene with the records apart, without relation
-  biases; "relational" lets all tokens attend to each other with learned biases of three relations (candidate and own
-  record, same team, log time between records);
-- profile, history: whether the candidate tokens add the long-term profile difference, and a read of the candidate's
-  in-match records (the position group, team and anchor membership are always present);
-- window: "full" reads the 32 window records, "anchor" only those at the query time;
-- actor_action_coupling: whether the action head reads the candidate;
-- time_coupling: whether the cell and action context reads the time bin.
+"""PLACE encodes on-pitch candidates and visible event records in separate attention groups.
+The decoder predicts the candidate, zone and action within each waiting-time bin.
+The five English ablations change the candidate history, the event window or the decoder inputs.
 """
 
 import torch
@@ -22,10 +12,8 @@ from eventdata.tables import VOCAB
 from models.likelihood import MarkedLikelihood
 
 
-class RelationLayer(nn.Module):
-    """Pre-normalized self-attention whose scores add learned biases of three relations (candidate and own record,
-    same team, log time between records) and may be restricted to allowed token pairs, and a two-layer
-    feed-forward network."""
+class AttentionLayer(nn.Module):
+    """Pre-normalized masked self-attention followed by a feed-forward network."""
 
     def __init__(self, width, heads):
         super().__init__()
@@ -35,14 +23,15 @@ class RelationLayer(nn.Module):
         self.attn_norm = nn.LayerNorm(width)
         self.ff_norm = nn.LayerNorm(width)
         self.ff = nn.Sequential(nn.Linear(width, 2 * width), nn.GELU(), nn.Linear(2 * width, width))
+        # The released checkpoints store this zero attention-bias projection.
         self.relations = nn.Parameter(torch.zeros(heads, 3))
 
-    def forward(self, tokens, relationships, valid, allowed):
+    def forward(self, tokens, zero_features, valid, allowed):
         b, n, width = tokens.shape
         q, k, v = (
             self.qkv(self.attn_norm(tokens)).reshape(b, n, 3, self.heads, width // self.heads).permute(2, 0, 3, 1, 4)
         )
-        bias = F.linear(relationships, self.relations).permute(0, 3, 1, 2)
+        bias = F.linear(zero_features, self.relations).permute(0, 3, 1, 2)
         bias = bias.masked_fill(~valid[:, None, None], -torch.inf)
         if allowed is not None:
             bias = bias.masked_fill(~allowed, -torch.inf)
@@ -52,20 +41,17 @@ class RelationLayer(nn.Module):
 
 
 class Place(MarkedLikelihood, nn.Module):
-    def __init__(self, bounds, width, layers, heads, pairwise, *, encoding, profile, history, window,
-                 actor_action_coupling, time_coupling):
+    def __init__(self, bounds, width, layers, heads, *, history, window, actor_action_coupling, time_coupling):
         super().__init__()
-        flags = (pairwise, profile, history, actor_action_coupling, time_coupling)
-        if not (all(isinstance(f, bool) for f in flags) and encoding in ("separate", "relational")
-                and window in ("full", "anchor")):
-            raise ValueError((encoding, window, *flags))
+        switches = (history, actor_action_coupling, time_coupling)
+        if window not in ("full", "anchor") or not all(isinstance(v, bool) for v in switches):
+            raise ValueError((history, window, actor_action_coupling, time_coupling))
         self.width = width
-        self.has_pair = pairwise
-        self.encoding = encoding
-        self.use_profile, self.use_history = profile, history
+        self.use_history = history
         self.window = window
         self.actor_action_coupling, self.time_coupling = actor_action_coupling, time_coupling
         self.role = nn.Embedding(8, width)
+        # This projection is present in the fitted state and fixes the seeded initialization of subsequent layers.
         self.profile = nn.Linear(9 * len(ACTIONS), width)
         self.team = nn.Embedding(2, width)
         self.other = nn.Embedding(2, width)
@@ -86,7 +72,7 @@ class Place(MarkedLikelihood, nn.Module):
         self.offset = nn.Linear(2, width)
         self.order = nn.Embedding(33, width)
         self.scene = nn.Linear(4, width)
-        self.encoder = nn.ModuleList(RelationLayer(width, heads) for _ in range(layers))
+        self.encoder = nn.ModuleList(AttentionLayer(width, heads) for _ in range(layers))
         self.norm = nn.LayerNorm(width)
         self.rate_head = nn.Linear(width, 8)
         self.bin = nn.Embedding(8, width)
@@ -100,20 +86,15 @@ class Place(MarkedLikelihood, nn.Module):
         self.action_zone = nn.Linear(width, width, bias=False)
         self.cell_out = nn.Linear(width, 1)
         self.action_out = nn.Linear(width, len(ACTIONS))
-        if pairwise:
-            self.pair_person = nn.Linear(width, width, bias=False)
         self.register_buffer("left", torch.tensor([0.0, *bounds]))
         self.register_buffer("span", torch.diff(torch.tensor([0.0, *bounds, float("inf")])))
 
     def players(self, d):
-        """Candidate tokens: position group, long-term profile and an attention read of the candidate's own recent
-        on-ball records, plus team and anchor membership; the other slots use one learned token per team."""
+        """Encode each candidate's group, team, anchor membership and own in-match records."""
         side = d["opponent"].long()
-        role_profile = self.role(d["group"])
-        if self.use_profile:
-            role_profile = role_profile + self.profile(d["profile"].flatten(2))
+        role = self.role(d["group"])
         if not self.use_history:
-            player = torch.where((d["roster"] > 0)[..., None], role_profile, self.other(side))
+            player = torch.where((d["roster"] > 0)[..., None], role, self.other(side))
             return player + self.team(side) + self.holder(d["member"].long())
         action = d["mem_action"].long()
         present = action >= 0
@@ -124,12 +105,19 @@ class Place(MarkedLikelihood, nn.Module):
             + self.hist_half(first_half.long())
             + self.hist_time(torch.log1p(d["mem_age"].float())[..., None])
         )
-        score = (memory @ self.hist_query(role_profile)[..., None]).squeeze(-1) / self.width**0.5
+        score = (memory @ self.hist_query(role)[..., None]).squeeze(-1) / self.width**0.5
         weight = score.masked_fill(~present, -1e9).softmax(-1) * present
         history = (weight.unsqueeze(-2) @ memory).squeeze(-2)
-        named = role_profile + self.hist_out(history)
+        named = role + self.hist_out(history)
         player = torch.where((d["roster"] > 0)[..., None], named, self.other(side))
         return player + self.team(side) + self.holder(d["member"].long())
+
+    def encode(self, tokens, valid, allowed=None):
+        n = tokens.shape[1]
+        zero_features = tokens.new_zeros((len(tokens), n, n, 3))
+        for layer in self.encoder:
+            tokens = layer(tokens, zero_features, valid, allowed)
+        return self.norm(tokens)
 
     def state(self, d):
         p = self.players(d)
@@ -151,38 +139,20 @@ class Place(MarkedLikelihood, nn.Module):
             seen = seen & (age == 0)
         tokens = torch.cat([self.scene(d["context"])[:, None], p, event], 1)
         valid = torch.cat([torch.ones_like(seen[:, :1]), d["valid"], seen], 1)
-        teams = torch.cat([d["opponent"], opponent.bool()], 1)
-        same = F.pad(teams[:, :, None] == teams[:, None, :], (1, 0, 1, 0))
-        owner = (d["roster"][:, :, None] == d["actor"][:, None, :]) & (d["roster"][:, :, None] > 0)
-        rel = torch.zeros_like(same)
-        rel[:, 1:25, 25:] = owner
-        rel[:, 25:, 1:25] = owner.transpose(1, 2)
-        time = F.pad(torch.log1p((age[:, :, None] - age[:, None, :]).abs()), (25, 0, 25, 0))
-        relationships = torch.stack([rel, same, time], -1)
-        allowed = None
-        if self.encoding == "separate":
-            relationships = torch.zeros_like(relationships)
-            candidate = torch.zeros(tokens.shape[1], dtype=torch.bool, device=tokens.device)
-            candidate[1:25] = True
-            allowed = candidate[:, None] == candidate[None, :]
-        for layer in self.encoder:
-            tokens = layer(tokens, relationships, valid, allowed)
-        tokens = self.norm(tokens)
+        candidate = torch.zeros(tokens.shape[1], dtype=torch.bool, device=tokens.device)
+        candidate[1:25] = True
+        tokens = self.encode(tokens, valid, candidate[:, None] == candidate[None, :])
         player = tokens[:, 1:25]
         anchors = seen & (age == 0) & self.on_ball[sub]
         anchor = (tokens[:, 25:] * anchors[..., None]).sum(1) / anchors.sum(1, keepdim=True)
-        member = d["member"].float()
-        holder = (player * member[..., None]).sum(1) / member.sum(1, keepdim=True)
-        return tokens[:, 0], player, anchor, holder
+        return tokens[:, 0], player, anchor
 
     def decode(self, d, state, k):
         """Log-probabilities of the cells (candidate, zone) given bin k, and of the action in every cell."""
-        scene, player, anchor, holder = state
+        scene, player, anchor = state
         time = self.bin(k) if self.time_coupling else torch.zeros_like(scene)
         context = torch.cat([scene, anchor, time], -1)
         cell = self.cell_person(player) + self.cell_context(context)[:, None]
-        if self.has_pair:
-            cell = cell + self.pair_person(player * holder[:, None])
         cell = self.cell_out(F.gelu(cell[:, :, None] + self.cell_zone(self.out_zone.weight))).squeeze(-1)
         cell = cell.masked_fill(~d["valid"][:, :, None], -1e9).flatten(1).log_softmax(1).reshape(-1, 24, 9)
         h = self.action_context(context)[:, None]

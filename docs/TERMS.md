@@ -5,7 +5,7 @@
 | PLACE (our model) | `place` (`src/models/place.py`, `configs/place.json`) |
 | PLACE without the in-match read (position group only), with the anchor window only, without the actor–action coupling, without the time coupling, without both couplings (ablations) | `place_group_only`, `place_anchor_only`, `place_no_actor_action_coupling`, `place_no_time_coupling`, `place_uncoupled_decoder` (`configs/ablations/`) |
 | an event form trained on the pooled internal scope | `<form>_pooled` |
-| training scope (game ranges of one or more leagues) | `configs/training/<scope>.json`: `england_internal`, `england_development`, `pooled_internal`, `pooled_development`, `<league>_development` |
+| training scope (game ranges of one or more leagues) | `england_internal`, `england_ioe_refit`, `pooled_internal`, `pooled_development` in `configs/training/` |
 | reference model of IOE (PLACE without the in-match read) | `place_group_only` |
 | involvement over expected; its parts by the relation to the anchor | IOE; `same`, `teammate`, `opponent`, `unidentified` |
 | role prior, recency | `role_prior`, `recency` |
@@ -19,7 +19,7 @@
 | independent product (feature GBDT × player-informed LEM) | `independent` |
 | product of our marginals | `own_marginals` |
 | event-then-actor pipeline | `two_stage` |
-| player–action forecast | `player_action_forecast` |
+| joint player–action forecasts | `results/player_action/` |
 | internal matches (England games 199–265), development and sealed matches of a league | splits `internal`, `development`, `sealed` |
 
 ## Metrics (`summary.json`)

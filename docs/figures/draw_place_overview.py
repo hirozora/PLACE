@@ -221,6 +221,4 @@ for j, name in enumerate(["no_actor_action_coupling", "no_time_coupling", "uncou
 
 if __name__ == "__main__":
     title = "PLACE: forecasting the next on-ball event"
-    fig.savefig(OUT / "place_overview.svg", metadata={"Title": title, "Date": None})
     fig.savefig(OUT / "place_overview.pdf", metadata={"Title": title, "CreationDate": None})
-    fig.savefig(OUT / "place_overview.png", dpi=300)

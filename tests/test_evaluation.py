@@ -1,25 +1,36 @@
 import os
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
-import pandas as pd
 import pytest
 
 from baselines.actors import grid_choice
 from evaluation.metrics import pair_endpoint
-from evaluation.player_action import decomposition
-from evaluation.returns import return_slots
+from evaluation.player_action import two_stage
 from training.io import save_npz
 
 
-def test_pipeline_uses_the_whole_action_distribution():
-    event = np.array([[0.4, 0.6]])
-    given = np.array([[[0.1, 0.9], [0.8, 0.2]]])
-    pair = event[:, None, :] * given.transpose(0, 2, 1)
+def test_pipeline_uses_the_whole_action_distribution(tmp_path):
+    meta = dict(game=np.array([0]), period=np.array([0]), sec=np.array([3.0]), target_id=np.array([22]),
+                action=np.array([0]), zone=np.array([5]), slot=np.array([1]))
+    ev = SimpleNamespace(meta=meta, unique=np.array([True]))
+    save_npz(tmp_path / "keys.npz", **meta)
+    event = np.zeros((1, 18))
+    event[0, :2] = [0.4, 0.6]
+    given = np.zeros((1, 18, 24), dtype="f")
+    given[:, :, 0] = 1
+    given[0, :2, :2] = [[0.1, 0.9], [0.8, 0.2]]
+    np.save(tmp_path / "forecast.npy", given)
+    pair = two_stage(ev, tmp_path, event)
     joint, conditional = pair_endpoint(pair, np.array([0]), np.array([1]))
     np.testing.assert_allclose(np.exp(-joint), [0.36])
     np.testing.assert_allclose(np.exp(-conditional), [0.9])
+    given[0, 1, 0] = np.nan
+    np.save(tmp_path / "forecast.npy", given)
+    with pytest.raises(ValueError, match="Invalid conditional"):
+        two_stage(ev, tmp_path, event)
 
 
 def test_tree_plateau_prefers_fewer_trees():
@@ -27,44 +38,6 @@ def test_tree_plateau_prefers_fewer_trees():
     assert grid_choice(curve, 1e-12) == curve[1]
     curve[-1] = (1.99, 3200, 1.0)
     assert grid_choice(curve, 1e-12) == curve[-1]
-
-
-def test_decomposition_identity_and_paired_matches():
-    rows = []
-    for seed in (1, 2, 3):
-        for game, n in ((0, 2), (1, 5)):
-            for model, loss in [("J", 1), ("own_marginals", 1.3 + game / 10), ("two_stage", 1.4 + game / 10),
-                                ("independent", 1.5 + game / 10)]:
-                for metric in ("pair", "given"):
-                    rows.append(dict(seed=seed, game=game, model=model, metric=metric, count=n, sum=n * (loss + seed / 100)))
-    frame = pd.DataFrame(rows)
-    point = decomposition(frame, "J")["pair"]
-    assert point["marginal_difference"]["point"] == pytest.approx(0.2)
-    np.testing.assert_allclose(point["marginal_difference"]["ci"], [0.2, 0.2])
-    assert point["coupling_difference"]["point"] == pytest.approx(0.2 + 0.1 * 5 / 7)
-    frame.loc[0, "count"] += 1
-    with pytest.raises(ValueError):
-        decomposition(frame, "J")
-
-
-def test_return_opportunities_follow_ties_teams_halves_and_roster():
-    t = [1, 2, 3, 4, 4, 5, 6, 7, 8, 1, 2]
-    team = [7, 7, 7, 7, 7, 7, 9, 7, 7, 7, 7]
-    pid = [15, 16, 15, 15, 16, 15, 22, 15, 16, 15, 16]
-    periods = [0] * 9 + [1, 1]
-    frame = pd.DataFrame(dict(game=0, period=periods, sec=t, team_id=team, player_id=pid, action=9))
-    groups = frame[["period", "sec"]].drop_duplicates()
-    roster = np.zeros((len(groups), 24), int)
-    roster[:, 0:2] = [15, 16]
-    roster[:, 12] = 22
-    roster[7, 0] = 17  # A is no longer a candidate at the last query of the first half
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp)
-        save_npz(path / "queries/000.npz", roster=roster)
-        frame.to_parquet(path / "events.parquet")
-        meta = dict(period=groups.period.to_numpy(), sec=groups.sec.to_numpy())
-        slots = return_slots(np.zeros(len(groups), int), meta, path)
-    np.testing.assert_array_equal(slots, [-1, 0, 1, -1, -1, -1, -1, -1, -1, 0])
 
 
 def test_writes_replace_a_hard_linked_file_without_changing_the_other_copy():

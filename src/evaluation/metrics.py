@@ -62,7 +62,6 @@ class Evaluation:
                       "team": self.named, "within": self.named, "pair": self.named, "given": self.high,
                       "full": self.all}
         self.rows = []
-        self.games = []
         self.by_seed = {}
 
     def load_place(self, path):
@@ -94,8 +93,6 @@ class Evaluation:
             mask = self.masks[metric]
             assert np.isfinite(loss[mask]).all()
             row[metric] = float(loss[mask].mean())
-            game = pd.DataFrame(dict(game=self.game[mask], loss=loss[mask])).groupby("game").loss.agg(["sum", "count"])
-            self.games.append(game.assign(model=name, seed=seed, metric=metric).reset_index())
         self.rows.append(row)
 
     def actor(self, pi):
@@ -107,12 +104,6 @@ class Evaluation:
         chosen = pi[idx, slot]
         losses = dict(actor=nll(chosen), team=nll(team_mass), within=nll(chosen / team_mass.clip(1e-30)))
         np.testing.assert_allclose(losses["actor"][self.named], (losses["team"] + losses["within"])[self.named], atol=2e-6)
-        if hasattr(self, "return_slot"):
-            previous = self.return_slot.clip(min=0)
-            pr = pi[idx, previous].astype(float)
-            actual = m["slot"] == previous
-            losses["return_binary"] = nll(np.where(actual, pr, 1 - pr))
-            losses["actual_return"] = losses["actor"]
         return losses, dict(actor_top1=float((pi[self.named].argmax(1) == slot[self.named]).mean()))
 
     def action(self, p):
@@ -156,11 +147,6 @@ class Evaluation:
         self.record(name, seed, loss, extra)
         return e
 
-    def set_returns(self, return_slot):
-        self.return_slot = return_slot
-        self.masks["return_binary"] = self.named & (return_slot >= 0)
-        self.masks["actual_return"] = self.masks["return_binary"] & (self.meta["slot"] == return_slot)
-
     def compare(self, comp, model, metrics, reps=10000, family=1):
         """Loss of comp minus loss of model on every metric, averaged over the seeds, with match intervals
         (Bonferroni-adjusted for a family of comparisons)."""
@@ -180,9 +166,6 @@ class Evaluation:
         if "role_prior" in avg.index:
             avg["actor_skill"] = 1 - avg["actor"] / avg.loc["role_prior", "actor"]
         return avg, per_seed
-
-    def game_losses(self):
-        return pd.concat(self.games, ignore_index=True)
 
 
 def ndcg(scores, target):
