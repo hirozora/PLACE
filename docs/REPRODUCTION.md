@@ -1,6 +1,6 @@
 # Reproducing the experiments
 
-Run commands from the repository root. Published tables and numerical summaries are in [results](../README.md#experiments-and-results). Raw files, training weights and per-match forecasts are built locally.
+Run commands from the repository root. Published tables and numerical summaries are in [results](../README.md#experiments-and-results). The pooled forecasting weights are available for download. Data inputs and per-match forecasts are built locally.
 
 ## Environment
 
@@ -25,10 +25,12 @@ done
 
 ## League development experiments
 
-The companion archive `PLACE-five-league-weights.zip` contains the fitted PLACE, player-informed LEM, feature GBDT, action-conditioned GBDT and position prior. It supplies all weights and tree selection curves needed for experiments 3–4. In a fresh copy of the repository with the development blocks built, extract the archive into the repository root, then forecast and score.
+The [five-league weights](https://github.com/hirozora/PLACE/tree/five-league-weights) contain the fitted PLACE, player-informed LEM, feature GBDT, action-conditioned GBDT and position prior. They supply all weights and tree selection curves needed for experiments 3–4. In a fresh copy of the repository with the development blocks built, download the archive and extract its `runs/` directory at the repository root.
 
 ```bash
-python -m zipfile -e ../PLACE-five-league-weights.zip .
+curl --fail --location --output ../PLACE-five-league-weights.tar.gz \
+    https://github.com/hirozora/PLACE/archive/refs/heads/five-league-weights.tar.gz
+tar -xzf ../PLACE-five-league-weights.tar.gz --strip-components=1
 bash scripts/forecast_development_weights.sh cuda:0
 python src/conditional_actor_by_action.py --runs runs/leagues/pooled \
     --results results/five_leagues/development --out results/player_action/by_action/scores.csv

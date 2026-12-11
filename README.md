@@ -66,7 +66,7 @@ python src/experiment_tables.py forecast --split development --results results
 
 [Reproduction commands](docs/REPRODUCTION.md) cover the environment, raw data build, training, evaluation and application analyses. [Data file layout](data/README.md) lists the required inputs.
 
-The companion archive `PLACE-five-league-weights.zip` contains the fitted models for the next-actor, next-action and joint comparisons. Its contents extract under `runs/leagues/pooled/`.
+The [five-league weights (ZIP)](https://github.com/hirozora/PLACE/archive/refs/heads/five-league-weights.zip) contain the fitted models for the next-actor, next-action and joint comparisons. The [extraction commands](docs/REPRODUCTION.md#league-development-experiments) place them under `runs/leagues/pooled/`.
 
 ## Data and baseline sources
 
