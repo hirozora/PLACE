@@ -1,0 +1,8 @@
+{
+  "form": "player",
+  "recipe": 2,
+  "epoch": 120,
+  "temperature": 1.0,
+  "selection": "runs/internal/lem_player_pooled/20260715",
+  "scope": "pooled_development"
+}

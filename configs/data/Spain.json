@@ -1,7 +1,0 @@
-{
-  "events": "events/events_Spain.json",
-  "matches": "matches/matches_Spain.json",
-  "position_overrides": [],
-  "card_overrides": [],
-  "fine_role_min_events": 10
-}

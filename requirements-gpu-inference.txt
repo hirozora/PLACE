@@ -1,2 +1,0 @@
-nvforest-cu12==26.12.0
-cupy-cuda12x==14.2.0
