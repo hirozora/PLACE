@@ -102,17 +102,24 @@ bash scripts/ioe_confirmation.sh score runs/ioe_confirmation/report 8
 
 ## Five-league sealed forecasts
 
-The [sealed report configuration](../configs/reports/leagues_sealed.json) fixes the models, seeds and comparison families. In a fresh scoring workspace with the fitted pooled weights, build the five sealed inputs and start the single forecast and scoring run. The scoring script requires unused sealed forecast and report directories. It audits all five inputs before generating predictions.
+The five published league summaries contain the scores for all 40 comparisons. From the repository root, regenerate the combined table and the two experiment tables with the following commands. Both commands read the saved summaries. [Five-league results and samples](../results/five_leagues/README.md#sealed) · [Next actor and action](../results/next_actor_action/sealed/RESULTS.md) · [Joint and two-stage forecasts](../results/player_action/sealed/RESULTS.md)
 
 ```bash
+python src/paper_league_table.py --split sealed --folder results/five_leagues/sealed
+python src/experiment_tables.py forecast --split sealed --results results
+```
+
+For an independent run from match events, use the environment above, populate `data/raw/` and download the weights archive as described under [League development experiments](#league-development-experiments). Start in the repository root. The commands below create a separate scoring directory, link the raw data and extract fresh weights there. The scoring script audits all five inputs and writes its marker in the new results directory before forecasting. [Sealed report settings](../configs/reports/leagues_sealed.json)
+
+```bash
+mkdir ../PLACE-sealed-run
+cp -R configs scripts src ../PLACE-sealed-run/
+mkdir ../PLACE-sealed-run/data
+ln -s "$PWD/data/raw" ../PLACE-sealed-run/data/raw
+cd ../PLACE-sealed-run
+tar -xzf ../PLACE-five-league-weights.tar.gz --strip-components=1
 for league in England France Germany Italy Spain; do
     bash scripts/build_sealed.sh "$league"
 done
 bash scripts/forecast_leagues.sh cuda:0 sealed
-```
-
-When all five scored summaries are available, the following command formats the actor, action and joint comparison tables. It reads only those summaries.
-
-```bash
-python src/experiment_tables.py forecast --split sealed --results results
 ```

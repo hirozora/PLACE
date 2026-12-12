@@ -1,0 +1,844 @@
+{
+  "title": "League stage, sealed matches: France",
+  "split": "sealed",
+  "league": "France",
+  "games": [
+    322,
+    379
+  ],
+  "seeds": [
+    20260715,
+    20260716,
+    20260717
+  ],
+  "resamples": 100000,
+  "scope": "pooled",
+  "place": "place",
+  "event": "lem_player",
+  "trees": {
+    "feature_gbdt": {
+      "20260715": {
+        "trees": 6400,
+        "temperature": 1.0006744123907625,
+        "holdout_nll": 2.2947064062589972,
+        "largest_checkpoint": 6400,
+        "training_games": [
+          88,
+          4265
+        ],
+        "holdout_games": [
+          1231,
+          4265
+        ],
+        "curve": [
+          {
+            "trees": 50,
+            "holdout_nll": 2.421813138653253,
+            "temperature": 0.8157170100598076
+          },
+          {
+            "trees": 100,
+            "holdout_nll": 2.379456895296136,
+            "temperature": 0.917857504394493
+          },
+          {
+            "trees": 200,
+            "holdout_nll": 2.3475406578556575,
+            "temperature": 0.9491544120868539
+          },
+          {
+            "trees": 400,
+            "holdout_nll": 2.326355113381656,
+            "temperature": 0.9654238279268204
+          },
+          {
+            "trees": 800,
+            "holdout_nll": 2.3132961434890684,
+            "temperature": 0.9729279660905864
+          },
+          {
+            "trees": 1600,
+            "holdout_nll": 2.302815316940624,
+            "temperature": 0.981358390432354
+          },
+          {
+            "trees": 3200,
+            "holdout_nll": 2.297105225225194,
+            "temperature": 0.9900471339398323
+          },
+          {
+            "trees": 6400,
+            "holdout_nll": 2.2947064062589972,
+            "temperature": 1.0006744123907625
+          }
+        ],
+        "max_abs_leaf_contribution": 10.0,
+        "observed_max_abs_leaf": 5.873458485890627
+      },
+      "20260716": {
+        "trees": 6400,
+        "temperature": 1.000546513701505,
+        "holdout_nll": 2.29435892525402,
+        "largest_checkpoint": 6400,
+        "training_games": [
+          88,
+          4265
+        ],
+        "holdout_games": [
+          1231,
+          4265
+        ],
+        "curve": [
+          {
+            "trees": 50,
+            "holdout_nll": 2.421772225702588,
+            "temperature": 0.817339913569663
+          },
+          {
+            "trees": 100,
+            "holdout_nll": 2.379313476091701,
+            "temperature": 0.916045107304158
+          },
+          {
+            "trees": 200,
+            "holdout_nll": 2.34680664521549,
+            "temperature": 0.9494420106433391
+          },
+          {
+            "trees": 400,
+            "holdout_nll": 2.3263320995593757,
+            "temperature": 0.9643581314891024
+          },
+          {
+            "trees": 800,
+            "holdout_nll": 2.3127409993282932,
+            "temperature": 0.9732457023727685
+          },
+          {
+            "trees": 1600,
+            "holdout_nll": 2.3024056787526073,
+            "temperature": 0.9817599825248252
+          },
+          {
+            "trees": 3200,
+            "holdout_nll": 2.2967787349201814,
+            "temperature": 0.9905845309927243
+          },
+          {
+            "trees": 6400,
+            "holdout_nll": 2.29435892525402,
+            "temperature": 1.000546513701505
+          }
+        ],
+        "max_abs_leaf_contribution": 10.0,
+        "observed_max_abs_leaf": 5.469134170619534
+      },
+      "20260717": {
+        "trees": 6400,
+        "temperature": 1.000294593543834,
+        "holdout_nll": 2.2942201494405414,
+        "largest_checkpoint": 6400,
+        "training_games": [
+          88,
+          4265
+        ],
+        "holdout_games": [
+          1231,
+          4265
+        ],
+        "curve": [
+          {
+            "trees": 50,
+            "holdout_nll": 2.4207077927966747,
+            "temperature": 0.8164097578581581
+          },
+          {
+            "trees": 100,
+            "holdout_nll": 2.3792074830514247,
+            "temperature": 0.9163984647213756
+          },
+          {
+            "trees": 200,
+            "holdout_nll": 2.34718165232454,
+            "temperature": 0.9489153456942961
+          },
+          {
+            "trees": 400,
+            "holdout_nll": 2.326089136111514,
+            "temperature": 0.9655560101631274
+          },
+          {
+            "trees": 800,
+            "holdout_nll": 2.313127296612439,
+            "temperature": 0.9733475391522227
+          },
+          {
+            "trees": 1600,
+            "holdout_nll": 2.3028787908398693,
+            "temperature": 0.9815202311882135
+          },
+          {
+            "trees": 3200,
+            "holdout_nll": 2.29639919451852,
+            "temperature": 0.9900497571510992
+          },
+          {
+            "trees": 6400,
+            "holdout_nll": 2.2942201494405414,
+            "temperature": 1.000294593543834
+          }
+        ],
+        "max_abs_leaf_contribution": 10.0,
+        "observed_max_abs_leaf": 6.143626805485872
+      }
+    },
+    "feature_gbdt_given_action": {
+      "20260715": {
+        "trees": 6400,
+        "temperature": 0.97739405762615,
+        "holdout_nll": 2.018715614857759,
+        "largest_checkpoint": 6400,
+        "training_games": [
+          88,
+          4265
+        ],
+        "holdout_games": [
+          1231,
+          4265
+        ],
+        "curve": [
+          {
+            "trees": 50,
+            "holdout_nll": 2.2849225664667703,
+            "temperature": 0.7513016502419976
+          },
+          {
+            "trees": 100,
+            "holdout_nll": 2.201388850483313,
+            "temperature": 0.8444602893431538
+          },
+          {
+            "trees": 200,
+            "holdout_nll": 2.1420655206821575,
+            "temperature": 0.8930810181180284
+          },
+          {
+            "trees": 400,
+            "holdout_nll": 2.0984665869442685,
+            "temperature": 0.9187798037794307
+          },
+          {
+            "trees": 800,
+            "holdout_nll": 2.068181629870143,
+            "temperature": 0.935344327030661
+          },
+          {
+            "trees": 1600,
+            "holdout_nll": 2.0440005797425385,
+            "temperature": 0.9520050122788866
+          },
+          {
+            "trees": 3200,
+            "holdout_nll": 2.0273999955771087,
+            "temperature": 0.9659122864631916
+          },
+          {
+            "trees": 6400,
+            "holdout_nll": 2.018715614857759,
+            "temperature": 0.97739405762615
+          }
+        ],
+        "max_abs_leaf_contribution": 10.0,
+        "observed_max_abs_leaf": 10.0
+      },
+      "20260716": {
+        "trees": 6400,
+        "temperature": 0.9788895629278908,
+        "holdout_nll": 2.0181301018790236,
+        "largest_checkpoint": 6400,
+        "training_games": [
+          88,
+          4265
+        ],
+        "holdout_games": [
+          1231,
+          4265
+        ],
+        "curve": [
+          {
+            "trees": 50,
+            "holdout_nll": 2.2847430031558074,
+            "temperature": 0.752672646177954
+          },
+          {
+            "trees": 100,
+            "holdout_nll": 2.2023118358257294,
+            "temperature": 0.8423589637592911
+          },
+          {
+            "trees": 200,
+            "holdout_nll": 2.1411620523335664,
+            "temperature": 0.8906488770443078
+          },
+          {
+            "trees": 400,
+            "holdout_nll": 2.0985938424974995,
+            "temperature": 0.916004738656721
+          },
+          {
+            "trees": 800,
+            "holdout_nll": 2.0677695854052884,
+            "temperature": 0.9335592020082925
+          },
+          {
+            "trees": 1600,
+            "holdout_nll": 2.0428569805376555,
+            "temperature": 0.9514767788785167
+          },
+          {
+            "trees": 3200,
+            "holdout_nll": 2.0268712489717697,
+            "temperature": 0.96564496323377
+          },
+          {
+            "trees": 6400,
+            "holdout_nll": 2.0181301018790236,
+            "temperature": 0.9788895629278908
+          }
+        ],
+        "max_abs_leaf_contribution": 10.0,
+        "observed_max_abs_leaf": 10.0
+      },
+      "20260717": {
+        "trees": 6400,
+        "temperature": 0.9785142893171546,
+        "holdout_nll": 2.01782894985521,
+        "largest_checkpoint": 6400,
+        "training_games": [
+          88,
+          4265
+        ],
+        "holdout_games": [
+          1231,
+          4265
+        ],
+        "curve": [
+          {
+            "trees": 50,
+            "holdout_nll": 2.284029639765834,
+            "temperature": 0.7548903784857699
+          },
+          {
+            "trees": 100,
+            "holdout_nll": 2.2026870866734445,
+            "temperature": 0.843540301163566
+          },
+          {
+            "trees": 200,
+            "holdout_nll": 2.1416395598797737,
+            "temperature": 0.8914877250159976
+          },
+          {
+            "trees": 400,
+            "holdout_nll": 2.098366908746749,
+            "temperature": 0.9190325204507437
+          },
+          {
+            "trees": 800,
+            "holdout_nll": 2.0683942103426256,
+            "temperature": 0.9355045790065772
+          },
+          {
+            "trees": 1600,
+            "holdout_nll": 2.0423328379905596,
+            "temperature": 0.9529093081232474
+          },
+          {
+            "trees": 3200,
+            "holdout_nll": 2.0270764066134195,
+            "temperature": 0.9661721414982791
+          },
+          {
+            "trees": 6400,
+            "holdout_nll": 2.01782894985521,
+            "temperature": 0.9785142893171546
+          }
+        ],
+        "max_abs_leaf_contribution": 10.0,
+        "observed_max_abs_leaf": 10.0
+      }
+    }
+  },
+  "denominators": {
+    "games": 58,
+    "queries": 69980,
+    "unique_targets": 69554,
+    "tied": 310,
+    "censored": 116,
+    "other_slot": 1017,
+    "named_unknown_zone": 1621,
+    "named_known_zone": 66916,
+    "shot_cross_through_ball": 3888,
+    "shot_cross_through_ball_games": 58,
+    "by_action": {
+      "shot": 1250,
+      "cross": 1797,
+      "through_ball": 841
+    }
+  },
+  "models": {
+    "place": {
+      "actor_top1": 0.3380208021997729,
+      "action_top1": 0.33454582051355786,
+      "macro_f1": 0.20909406221191004,
+      "actor": 2.0961283135823123,
+      "team": 0.3804300030426269,
+      "within": 1.7156983106123167,
+      "action": 1.9009283762003255,
+      "joint": 4.5368079276503215,
+      "clock": 2.0479095776875815,
+      "pair": 3.7603038944572535,
+      "given": 1.2258306566297295,
+      "actor_skill": 0.2841889887387241
+    },
+    "feature_gbdt": {
+      "actor_top1": 0.30100922549664255,
+      "actor": 2.2347467856697985,
+      "team": 0.4007095625557225,
+      "within": 1.834037223114626,
+      "actor_skill": 0.23685189203453416
+    },
+    "role_prior": {
+      "actor_top1": 0.09135333851395781,
+      "actor": 2.928326444558159,
+      "team": 0.5443453973325452,
+      "within": 2.38398104801808,
+      "actor_skill": 0.0
+    },
+    "lem_player": {
+      "action_top1": 0.32577565632458233,
+      "macro_f1": 0.1765722008455661,
+      "action": 1.938581977907135
+    },
+    "independent": {
+      "pair": 4.167519127595208,
+      "given": 1.8765449700215793
+    },
+    "own_marginals": {
+      "pair": 3.995150726018989,
+      "given": 1.7764167153005228
+    },
+    "two_stage": {
+      "pair": 3.9367453118136333,
+      "given": 1.3385527330284186
+    }
+  },
+  "by_seed": {
+    "place/20260715": {
+      "actor_top1": 0.33891744874170604,
+      "action_top1": 0.3347327256520114,
+      "macro_f1": 0.21077905594988763,
+      "actor": 2.094439295947203,
+      "team": 0.3804180902419859,
+      "within": 1.7140212058823119,
+      "action": 1.9004347802926254,
+      "joint": 4.534973355359074,
+      "clock": 2.0488736629486084,
+      "pair": 3.7591544477612566,
+      "given": 1.2234641236337156
+    },
+    "feature_gbdt/20260715": {
+      "actor_top1": 0.3007501942734174,
+      "actor": 2.232194562663223,
+      "team": 0.4005753583434241,
+      "within": 1.831619204232771
+    },
+    "role_prior/20260715": {
+      "actor_top1": 0.0913533385139578,
+      "actor": 2.928326444558159,
+      "team": 0.5443453973325452,
+      "within": 2.38398104801808
+    },
+    "lem_player/20260715": {
+      "action_top1": 0.3254162233660178,
+      "macro_f1": 0.1741703796301475,
+      "action": 1.940397277132267
+    },
+    "independent/20260715": {
+      "pair": 4.166509605208449,
+      "given": 1.8758322661818538
+    },
+    "own_marginals/20260715": {
+      "pair": 3.993264145630559,
+      "given": 1.7790711110358801
+    },
+    "two_stage/20260715": {
+      "pair": 3.938536381180592,
+      "given": 1.3377965581157238
+    },
+    "place/20260716": {
+      "actor_top1": 0.33754259071074183,
+      "action_top1": 0.33467521637864106,
+      "macro_f1": 0.21009729202636054,
+      "actor": 2.0971533742941215,
+      "team": 0.3802833435069821,
+      "within": 1.7168700308879559,
+      "action": 1.9009518953399271,
+      "joint": 4.537483922638712,
+      "clock": 2.046515703201294,
+      "pair": 3.7615969160204012,
+      "given": 1.2316418989893803
+    },
+    "feature_gbdt/20260716": {
+      "actor_top1": 0.3012134616534162,
+      "actor": 2.2365346989566866,
+      "team": 0.40074484604023125,
+      "within": 1.8357898529031378
+    },
+    "role_prior/20260716": {
+      "actor_top1": 0.0913533385139578,
+      "actor": 2.928326444558159,
+      "team": 0.5443453973325452,
+      "within": 2.38398104801808
+    },
+    "lem_player/20260716": {
+      "action_top1": 0.3259913160997211,
+      "macro_f1": 0.17835457864793122,
+      "action": 1.9374478729955003
+    },
+    "independent/20260716": {
+      "pair": 4.168153964832204,
+      "given": 1.8782963740518657
+    },
+    "own_marginals/20260716": {
+      "pair": 3.9966713173854505,
+      "given": 1.7700024717903784
+    },
+    "two_stage/20260716": {
+      "pair": 3.932152615679577,
+      "given": 1.337155989357031
+    },
+    "place/20260717": {
+      "actor_top1": 0.3376023671468707,
+      "action_top1": 0.334229519510021,
+      "macro_f1": 0.2064058386594819,
+      "actor": 2.096792270505612,
+      "team": 0.38058857537891283,
+      "within": 1.7162036950666817,
+      "action": 1.9013984529684242,
+      "joint": 4.53796650495318,
+      "clock": 2.048339366912842,
+      "pair": 3.760160319590103,
+      "given": 1.2223859472660925
+    },
+    "feature_gbdt/20260717": {
+      "actor_top1": 0.301064020563094,
+      "actor": 2.235511095389486,
+      "team": 0.4008084832835122,
+      "within": 1.8347026122079693
+    },
+    "role_prior/20260717": {
+      "actor_top1": 0.0913533385139578,
+      "actor": 2.928326444558159,
+      "team": 0.5443453973325452,
+      "within": 2.38398104801808
+    },
+    "lem_player/20260717": {
+      "action_top1": 0.3259194295080082,
+      "macro_f1": 0.17719164425861955,
+      "action": 1.9379007835936375
+    },
+    "independent/20260717": {
+      "pair": 4.16789381274497,
+      "given": 1.875506269831018
+    },
+    "own_marginals/20260717": {
+      "pair": 3.9955167150409574,
+      "given": 1.7801765630753101
+    },
+    "two_stage/20260717": {
+      "pair": 3.939546938580732,
+      "given": 1.3407056516125013
+    }
+  },
+  "comparisons": [
+    {
+      "comparator": "feature_gbdt",
+      "model": "place",
+      "metric": "actor",
+      "family": 2,
+      "point": 0.13861847208748604,
+      "ci": [
+        0.132076711588099,
+        0.14537209918134442
+      ],
+      "queries": 66916,
+      "games": 58,
+      "mde80": 0.009189897748330917
+    },
+    {
+      "comparator": "lem_player",
+      "model": "place",
+      "metric": "action",
+      "family": 2,
+      "point": 0.03765360170680951,
+      "ci": [
+        0.03485186141274125,
+        0.04056013309250828
+      ],
+      "queries": 69554,
+      "games": 58,
+      "mde80": 0.003931767455125118
+    },
+    {
+      "comparator": "independent",
+      "model": "place",
+      "metric": "pair",
+      "family": 6,
+      "point": 0.40721523313795427,
+      "ci": [
+        0.39053086912236223,
+        0.4242501782322055
+      ],
+      "queries": 66916,
+      "games": 58,
+      "mde80": 0.022316296317091998
+    },
+    {
+      "comparator": "independent",
+      "model": "place",
+      "metric": "given",
+      "family": 6,
+      "point": 0.6507143133918497,
+      "ci": [
+        0.6204582233587619,
+        0.6815011406796972
+      ],
+      "queries": 3888,
+      "games": 58,
+      "mde80": 0.039947818618195415
+    },
+    {
+      "comparator": "own_marginals",
+      "model": "place",
+      "metric": "pair",
+      "family": 6,
+      "point": 0.234846831561735,
+      "ci": [
+        0.22448756583652743,
+        0.2451877026515465
+      ],
+      "queries": 66916,
+      "games": 58,
+      "mde80": 0.01369923845313313
+    },
+    {
+      "comparator": "own_marginals",
+      "model": "place",
+      "metric": "given",
+      "family": 6,
+      "point": 0.5505860586707934,
+      "ci": [
+        0.5260639395257914,
+        0.5761748632350358
+      ],
+      "queries": 3888,
+      "games": 58,
+      "mde80": 0.033009822972600564
+    },
+    {
+      "comparator": "two_stage",
+      "model": "place",
+      "metric": "pair",
+      "family": 6,
+      "point": 0.17644141735638003,
+      "ci": [
+        0.1651734127949404,
+        0.18806086196871896
+      ],
+      "queries": 66916,
+      "games": 58,
+      "mde80": 0.015163479764251605
+    },
+    {
+      "comparator": "two_stage",
+      "model": "place",
+      "metric": "given",
+      "family": 6,
+      "point": 0.11272207639868917,
+      "ci": [
+        0.09140251568677565,
+        0.13394270736697425
+      ],
+      "queries": 3888,
+      "games": 58,
+      "mde80": 0.02824744977790076
+    }
+  ],
+  "families": {
+    "technical": {
+      "size": 2,
+      "passed": [
+        true,
+        true
+      ]
+    },
+    "player_action": {
+      "size": 6,
+      "passed": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "event_fits": {
+    "lem_player": {
+      "20260715": {
+        "recipe": 2,
+        "epochs": 120,
+        "temperature": 1.0
+      },
+      "20260716": {
+        "recipe": 2,
+        "epochs": 120,
+        "temperature": 0.9785720620877001
+      },
+      "20260717": {
+        "recipe": 2,
+        "epochs": 116,
+        "temperature": 1.0
+      }
+    }
+  },
+  "descriptive": {
+    "actor": {
+      "place": {
+        "queries": 66916,
+        "classes": 396,
+        "nll": 2.0961283135823123,
+        "top1": 0.3380208021997728,
+        "macro_f1": 0.30963485344993097,
+        "ndcg3": 0.49604095161401435,
+        "ndcg5": 0.557277799694589
+      },
+      "feature_gbdt": {
+        "queries": 66916,
+        "classes": 396,
+        "nll": 2.2347467856697985,
+        "top1": 0.30100922549664255,
+        "macro_f1": 0.2750577319648133,
+        "ndcg3": 0.4512624814360762,
+        "ndcg5": 0.5174655999754098
+      },
+      "role_prior": {
+        "queries": 66916,
+        "classes": 396,
+        "nll": 2.928326444558159,
+        "top1": 0.09135333851395781,
+        "macro_f1": 0.019300404755918748,
+        "ndcg3": 0.18072114900299918,
+        "ndcg5": 0.2417668711985792
+      }
+    },
+    "action": {
+      "place": {
+        "queries": 69554,
+        "classes": 18,
+        "nll": 1.9009283762003255,
+        "top1": 0.33454582051355786,
+        "macro_f1": 0.20909406221191004,
+        "ndcg3": 0.5269618795008167,
+        "ndcg5": 0.5979714414842466
+      },
+      "lem_player": {
+        "queries": 69554,
+        "classes": 18,
+        "nll": 1.938581977907135,
+        "top1": 0.32577565632458233,
+        "macro_f1": 0.1765722008455661,
+        "ndcg3": 0.5156923309473546,
+        "ndcg5": 0.5873188947488198
+      }
+    },
+    "pair": {
+      "place": {
+        "queries": 66916,
+        "classes": 4295,
+        "nll": 3.7603038944572535,
+        "top1": 0.1425568374280192,
+        "macro_f1": 0.06083497289493168,
+        "ndcg3": 0.23547460139529772,
+        "ndcg5": 0.27613943632136645
+      },
+      "independent": {
+        "queries": 66916,
+        "classes": 4295,
+        "nll": 4.167519127595209,
+        "top1": 0.11230497937712954,
+        "macro_f1": 0.042752324318509644,
+        "ndcg3": 0.18986568221501807,
+        "ndcg5": 0.22577444920069692
+      },
+      "own_marginals": {
+        "queries": 66916,
+        "classes": 4295,
+        "nll": 3.995150726018989,
+        "top1": 0.1311893518241776,
+        "macro_f1": 0.05715897702226849,
+        "ndcg3": 0.21906378792936101,
+        "ndcg5": 0.25647573362651205
+      },
+      "two_stage": {
+        "queries": 66916,
+        "classes": 4295,
+        "nll": 3.9367453118136333,
+        "top1": 0.12537111204096676,
+        "macro_f1": 0.04645371004132067,
+        "ndcg3": 0.20940655072014835,
+        "ndcg5": 0.24823744603730422
+      }
+    },
+    "given": {
+      "place": {
+        "queries": 3888,
+        "classes": 324,
+        "nll": 1.2258306578093328,
+        "top1": 0.5553840877914952,
+        "macro_f1": 0.48619696827515574,
+        "ndcg3": 0.7117915177729449,
+        "ndcg5": 0.7547309552776733
+      },
+      "independent": {
+        "queries": 3888,
+        "classes": 324,
+        "nll": 1.876544969991792,
+        "top1": 0.44538751714677643,
+        "macro_f1": 0.39127980059378237,
+        "ndcg3": 0.5605438966288246,
+        "ndcg5": 0.6121089972986882
+      },
+      "own_marginals": {
+        "queries": 3888,
+        "classes": 324,
+        "nll": 1.7764167153532375,
+        "top1": 0.4645061728395062,
+        "macro_f1": 0.408327876347973,
+        "ndcg3": 0.5851473107143913,
+        "ndcg5": 0.6324127619189103
+      },
+      "two_stage": {
+        "queries": 3888,
+        "classes": 324,
+        "nll": 1.3385527321357535,
+        "top1": 0.5330075445816187,
+        "macro_f1": 0.457839262731703,
+        "ndcg3": 0.6889761782756515,
+        "ndcg5": 0.734742597655532
+      }
+    }
+  }
+}

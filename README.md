@@ -28,7 +28,9 @@ Two attention layers of width 64 encode the candidates and the scene in separate
 | Match analysis using actor probabilities | 5. [Measuring individual involvement over expected](results/ioe/README.md) | Calibration, signal, stability and individual information on English cross-fitted matches |
 | | 6. [Recurrence of teammate connections over expected](results/ioe_edges/README.md) | Historical nominations and their later excess in English development and prospective matches |
 
-Experiments 1–4 train on 832 matches pooled across the five leagues. Development comprises 278 matches. The sealed evaluation for experiments 3–4 comprises 276 matches. Results are reported within league. The English teammate study has its own prospective evaluation on games 323–379.
+Experiments 1–4 use 832 pooled training matches and 278 development matches. The English teammate study has a separate prospective evaluation on games 323–379.
+
+On the 276 sealed matches in experiments 3–4, PLACE predicted the next actor more accurately than feature GBDT and the next action more accurately than player-informed LEM in all five leagues, as measured by negative log-likelihood (NLL). Compared with predicting the action first and then the actor, joint prediction reduced actor–action NLL by 0.1635–0.1922 nats per query across leagues. Given the observed action on 17,983 shots, crosses and through balls, it reduced actor NLL by 0.0961–0.1167. All 40 comparisons had positive lower bounds after correction within each league's two comparison families. [Five-league sealed results](results/five_leagues/sealed/forecast_comparisons.md)
 
 ### Appendix
 
@@ -57,11 +59,12 @@ Experiments 1–4 train on 832 matches pooled across the five leagues. Developme
 
 ## Reproduction
 
-The published scores and tables can be read directly from `results/`. With Python, NumPy and pandas, the following commands regenerate the four main development comparison tables from the included league summaries.
+The published scores and tables are in `results/`. With Python, NumPy and pandas, the following commands regenerate the four development tables and the two sealed experiment tables from the included league summaries.
 
 ```bash
 python src/experiment_tables.py native --split development --results results
 python src/experiment_tables.py forecast --split development --results results
+python src/experiment_tables.py forecast --split sealed --results results
 ```
 
 [Reproduction commands](docs/REPRODUCTION.md) cover the environment, raw data build, training, evaluation and application analyses. [Data file layout](data/README.md) lists the required inputs.

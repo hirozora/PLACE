@@ -10,7 +10,7 @@ Match numbers start at zero in each league. Ranges below include both ends. The 
 
 ## Forecast comparisons
 
-All models use the same 832 training matches and three seeds. The [development report](../configs/reports/leagues_development.json) covers 278 matches. The [sealed report](../configs/reports/leagues_sealed.json) covers 276 matches and uses the fitted models once. Each league is evaluated separately.
+All models use the same 832 training matches and three seeds. The development evaluation covers 278 matches. The protocol specifies a single three-seed evaluation per league on the 276 sealed matches. [Development settings](../configs/reports/leagues_development.json) · [Sealed settings](../configs/reports/leagues_sealed.json) · [Five-league results for both splits](../results/five_leagues/README.md)
 
 | Comparison | NLL endpoint | Inference within each league |
 |---|---|---|

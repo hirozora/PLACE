@@ -14,19 +14,27 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 
 
-def test_development_comparison_tables_match_the_league_summaries():
+def check_published_scores(study, split, frame, per_league):
+    saved = pd.read_csv(RESULTS / study / split / "scores.csv")
+    pd.testing.assert_frame_equal(frame, saved, rtol=1e-12, atol=1e-12)
+    assert len(frame) == 5 * per_league
+    assert (frame.groupby("league").size() == per_league).all()
+    np.testing.assert_allclose(frame.gain, frame.comparator_nll - frame.model_nll, atol=1e-8)
+
+
+def test_native_development_tables_match_the_league_summaries():
     native, encoders = native_rows(RESULTS)
-    marginal, joint = forecast_rows(RESULTS, "development")
-    for name, frame, per_league in (
-        ("player_information", native, 3), ("encoder_place", encoders, 6),
-        ("next_actor_action", marginal, 2), ("player_action", joint, 6),
-    ):
-        saved = pd.read_csv(RESULTS / name / "development/scores.csv")
-        pd.testing.assert_frame_equal(frame, saved, rtol=1e-12, atol=1e-12)
-        assert len(frame) == 5 * per_league
-        assert (frame.groupby("league").size() == per_league).all()
-        np.testing.assert_allclose(frame.gain, frame.comparator_nll - frame.model_nll, atol=1e-8)
-    assert "lower" not in native and "model_macro_f1" not in joint
+    check_published_scores("player_information", "development", native, 3)
+    check_published_scores("encoder_place", "development", encoders, 6)
+    assert "lower" not in native
+
+
+@pytest.mark.parametrize("split", ["development", "sealed"])
+def test_forecast_tables_match_the_league_summaries(split):
+    marginal, joint = forecast_rows(RESULTS, split)
+    check_published_scores("next_actor_action", split, marginal, 2)
+    check_published_scores("player_action", split, joint, 6)
+    assert "model_macro_f1" not in joint
 
 
 def test_actor_given_each_action_uses_the_named_known_zone_queries(tmp_path):
